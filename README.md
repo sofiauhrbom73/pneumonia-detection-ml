@@ -269,6 +269,11 @@ The dataset is used for educational and research purposes. The original images a
 
 The dataset is subject to its original license and attribution requirements.
 
+## Dataset Documentation
+
+- [Dataset Analysis](DATASET_ANALYSIS.md) – Initial dataset exploration, image counts, duplicate verification, and observations.
+- [Dataset Research](DATASET_RESEARCH.md) – Comparison of alternative chest X-ray datasets and dataset selection criteria.
+
 ---
 
 *This project is part of a Python and Machine Learning course.*
