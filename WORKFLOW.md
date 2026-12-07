@@ -1,8 +1,8 @@
 # Project Workflow
 
-This document describes the development process and working methodology for the Pneumonia Detection – Machine Learning project.
+This document describes the development process, working methodology, and development roadmap for the Pneumonia Detection – Machine Learning project.
 
-The project is developed incrementally, with each phase completed, tested, documented, and committed to GitHub before moving on to the next phase.
+The project is developed incrementally. Each task is planned, implemented, verified, documented, and committed to GitHub before moving on to the next step.
 
 ## 1. Working Method
 
@@ -20,7 +20,11 @@ Each task follows these steps:
 
 Work is performed one step at a time. Each step should be understood and verified before proceeding.
 
-## 2. Project Development Phases
+## 2. Project Strategy and Development Roadmap
+
+The project starts with a small, well-defined dataset and gradually expands the scope.
+
+The initial objective is to develop and compare two deep learning models using the Kaggle Chest X-Ray Images (Pneumonia) dataset. Once the initial models have been trained and evaluated, larger datasets and further experiments will be investigated.
 
 ### Phase 1 – Project Setup
 
@@ -49,10 +53,16 @@ Tasks:
 - Examine class distribution (NORMAL and PNEUMONIA).
 - Check image dimensions and formats.
 - Identify potential data quality issues.
+- Investigate filename patterns and possible identifier overlap.
 - Visualize representative images.
 - Document observations and limitations.
 
-**Deliverable:** `notebooks/01_data_exploration.ipynb`
+**Deliverables:**
+- `notebooks/data_exploration.ipynb`
+- `DATASET_ANALYSIS.md`
+- `DATASET_RESEARCH.md`
+
+**Status:** Dataset acquisition and initial exploration completed. Further preprocessing and validation remain.
 
 ### Phase 3 – Data Preparation and Preprocessing
 
@@ -60,21 +70,31 @@ Tasks:
 
 Tasks:
 - Inspect and validate image data.
+- Create reproducible training, validation, and test splits.
+- Preserve the original test dataset for final evaluation.
 - Apply appropriate image transformations.
-- Prepare training, validation, and test datasets.
-- Ensure consistent preprocessing across models.
+- Prepare data loaders for training, validation, and testing.
+- Ensure consistent preprocessing across both models.
 - Check for potential data leakage.
 - Document preprocessing decisions.
 
-**Deliverable:** Prepared datasets and documented preprocessing workflow.
+The initial dataset split will use:
+- 80% training data.
+- 20% validation data.
+- The original test dataset kept separate and unchanged.
+
+**Deliverables:**
+- `data/splits.csv`
+- Prepared datasets and documented preprocessing workflow.
 
 ### Phase 4 – Model Development
 
-**Objective:** Train and evaluate two different machine learning models.
+**Objective:** Train and evaluate two different deep learning architectures.
 
 Planned architectures:
-- DenseNet121 – Pre-trained convolutional neural network.
-- Vision Transformer (ViT) – Pre-trained transformer-based image model.
+
+1. **DenseNet121** – A pre-trained convolutional neural network (CNN) using transfer learning.
+2. **Vision Transformer (ViT)** – A pre-trained transformer-based image classification model using transfer learning.
 
 Tasks:
 - Load pre-trained models.
@@ -84,14 +104,18 @@ Tasks:
 - Save trained model weights.
 - Document training configurations and decisions.
 
-**Deliverable:** Two trained and evaluated models.
+Both models will use the same documented dataset splits to ensure a fair comparison.
+
+The local development environment will be used for data exploration, implementation, and testing. Google Colab may be used for computationally intensive model training, depending on available hardware and resources.
+
+**Deliverable:** Two trained models.
 
 ### Phase 5 – Model Evaluation and Comparison
 
 **Objective:** Compare model performance and understand their strengths and weaknesses.
 
 Tasks:
-- Evaluate both models on the test dataset.
+- Evaluate both models on the same test dataset.
 - Calculate accuracy, precision, recall, F1-score, and ROC-AUC.
 - Generate confusion matrices.
 - Examine false positives and false negatives.
@@ -126,7 +150,26 @@ Tasks:
 
 **Deliverable:** A standalone prediction program in `src/`.
 
-### Phase 8 – Final Documentation and Reflection
+### Phase 8 – Extended Dataset Research
+
+**Objective:** Investigate larger and more diverse chest X-ray datasets after completing the initial model development.
+
+Potential dataset:
+- NIH ChestX-ray14.
+
+Research areas:
+- Larger and more diverse patient populations.
+- Additional diagnostic categories.
+- Availability of demographic metadata, such as age and sex.
+- Dataset characteristics and label quality.
+- Differences between data sources.
+- Potential domain shift and generalisation challenges.
+
+The larger dataset may initially be used for external evaluation. Combining datasets or further fine-tuning models will only be considered after investigating label compatibility, image characteristics, and data quality.
+
+**Deliverable:** Extended dataset research and, where feasible, additional model evaluation.
+
+### Phase 9 – Final Documentation and Reflection
 
 **Objective:** Present the complete project and reflect on its results.
 
@@ -157,7 +200,7 @@ Example:
 
 ```bash
 git status
-git add .
+git add <file>
 git commit -m "Add dataset exploration notebook"
 git push
 ```
@@ -174,6 +217,7 @@ The following should be documented:
 - Technical decisions and their rationale.
 - Dataset characteristics and limitations.
 - Data preparation and preprocessing.
+- Dataset split definitions and random seeds.
 - Model configurations and training decisions.
 - Evaluation results and observations.
 - Problems encountered and how they were resolved.
@@ -190,4 +234,26 @@ Before considering a phase complete:
 - Record important findings.
 - Commit and push the completed work.
 
-The project is developed as an educational machine learning prototype. It is not intended for clinical diagnosis or medical decision-making.
+## 6. Experimental Reproducibility
+
+Both model architectures will use the same documented data splits and evaluation methodology.
+
+To make experiments reproducible, record:
+- Dataset split definitions.
+- Random seeds.
+- Image preprocessing settings.
+- Model architectures and pre-trained weight versions.
+- Training configurations and hyperparameters.
+- Evaluation metrics and results.
+
+Dataset split definitions are stored in `data/splits.csv`.
+
+## 7. Ethical Considerations and Project Limitations
+
+This project is developed as an educational machine learning prototype.
+
+The dataset represents a limited patient population and may not be representative of all ages, sexes, geographic regions, or clinical settings.
+
+Potential bias, dataset limitations, generalisation, and explainability will be considered during model evaluation.
+
+The project is not intended for clinical diagnosis or medical decision-making.
