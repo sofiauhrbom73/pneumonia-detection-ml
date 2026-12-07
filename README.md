@@ -273,6 +273,7 @@ The dataset is subject to its original license and attribution requirements.
 
 - [Dataset Analysis](DATASET_ANALYSIS.md) – Initial dataset exploration, image counts, duplicate verification, and observations.
 - [Dataset Research](DATASET_RESEARCH.md) – Comparison of alternative chest X-ray datasets and dataset selection criteria.
+- [Model Research](MODEL_RESEARCH.md) – Comparison of two different deep learning architectures for classifying chest X-ray images as NORMAL or PNEUMONIA.
 
 ---
 
