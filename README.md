@@ -207,6 +207,10 @@ Possible extensions include:
 
 The project will be developed step by step, with emphasis on understanding the Machine Learning workflow, justifying technical decisions, and evaluating model performance.
 
+## Installation
+
+For setup instructions, dependencies, and information about the development environment, see the [Installation Guide](INSTALLATION.md).
+
 ## Installation and Development Environment
 
 This project uses a Python virtual environment (`venv`) to keep project dependencies isolated from other Python installations.
