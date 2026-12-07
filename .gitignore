@@ -1,9 +1,38 @@
-/obj
-/bin
+# Python virtual environment
 .venv/
+venv/
+env/
+
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
 .env
-data/
-models/*.pth
-models/*.pt
+.env.*
+
+# Dataset – do not upload medical images
+data/*
+!data/README.md
+
+# Trained models and model weights
+models/*
+!models/README.md
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+.DS_Store
+Thumbs.db
