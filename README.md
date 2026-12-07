@@ -257,6 +257,18 @@ pip install -r requirements.txt
 
 The virtual environment is stored in the `.venv/` directory, which is excluded from Git through `.gitignore`. This means the virtual environment itself will not be uploaded to GitHub.
 
+## Dataset and Attribution
+
+This project uses the Chest X-Ray Images (Pneumonia) dataset.
+
+- **Source:** [Kaggle – Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia)
+- **Original publication:** Kermany et al. (2018), *Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning*.
+- **Dataset license:** Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+The dataset is used for educational and research purposes. The original images are not included in this repository.
+
+The dataset is subject to its original license and attribution requirements.
+
 ---
 
 *This project is part of a Python and Machine Learning course.*
