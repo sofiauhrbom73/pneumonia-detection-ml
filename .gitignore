@@ -15,6 +15,7 @@ __pycache__/
 # Dataset – do not upload medical images
 data/*
 !data/README.md
+!data/splits.csv
 
 # Trained models and model weights
 models/*
