@@ -1,0 +1,185 @@
+# Model Research
+
+This document describes the pre-trained machine learning models selected for the Pneumonia Detection – Machine Learning project.
+
+The objective is to compare two different deep learning architectures for classifying chest X-ray images as NORMAL or PNEUMONIA.
+
+## 1. Model Selection
+
+Two pre-trained architectures have been selected:
+
+1. DenseNet121 – Convolutional Neural Network (CNN).
+2. Vision Transformer (ViT) – Transformer-based image classification model.
+
+Both models will be adapted and fine-tuned using the selected chest X-ray dataset.
+
+The purpose is to compare different approaches to image classification and evaluate their performance on the same test data.
+
+## 2. DenseNet121
+
+**Source:** PyTorch / Torchvision
+
+**Architecture:** Convolutional Neural Network (CNN)
+
+**Pre-trained weights:** `DenseNet121_Weights.DEFAULT`
+
+Official documentation:
+https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.densenet121.html
+
+DenseNet121 is a convolutional neural network based on densely connected layers. Each layer receives feature information from preceding layers, allowing features to be reused throughout the network.
+
+The selected pre-trained weights are trained on ImageNet-1K, which contains approximately one million images across 1,000 categories.
+
+### Planned Implementation
+
+- Load the pre-trained DenseNet121 model using Torchvision.
+- Replace the final classification layer with a new layer for two classes.
+- Fine-tune the model using the chest X-ray training dataset.
+- Evaluate the model using the validation and test datasets.
+- Investigate Grad-CAM to visualize image regions relevant to predictions.
+
+## 3. Vision Transformer (ViT)
+
+**Source:** Hugging Face
+
+**Architecture:** Vision Transformer (ViT)
+
+**Model:** `google/vit-base-patch16-224`
+
+Model page:
+https://huggingface.co/google/vit-base-patch16-224
+
+ViT is a transformer-based image classification architecture.
+
+Instead of processing an image exclusively through convolutional layers, ViT divides an image into smaller patches and processes them as a sequence of visual tokens using transformer encoder layers.
+
+The selected model was:
+- Pre-trained on ImageNet-21k, containing approximately 14 million images and 21,843 classes.
+- Subsequently fine-tuned on ImageNet-1K, containing approximately one million images and 1,000 classes.
+
+### Planned Implementation
+
+- Load the pre-trained ViT model using Hugging Face Transformers.
+- Replace the classification head to support two classes.
+- Fine-tune the model using the chest X-ray training dataset.
+- Evaluate the model using the same validation and test data as DenseNet121.
+- Investigate suitable attention or attribution visualization methods to understand model predictions.
+
+## 4. Transfer Learning and Fine-Tuning
+
+Both models use transfer learning.
+
+Transfer learning means starting with a model that has already learned useful visual features from a large image dataset and adapting it to a new task.
+
+The planned process is:
+
+1. Load the pre-trained model and weights.
+2. Replace or adapt the classification head for NORMAL and PNEUMONIA.
+3. Train the adapted model using the selected chest X-ray dataset.
+4. Fine-tune selected model parameters.
+5. Evaluate the resulting model on separate data.
+
+The project will investigate whether pre-trained visual features can be effectively transferred to medical image classification.
+
+## 5. Development and Training Environment
+
+### Local Development
+
+Local development will be performed using:
+
+- Python
+- PyTorch
+- Torchvision
+- Hugging Face Transformers
+- Visual Studio Code
+- Jupyter Notebook
+
+The local development computer uses Intel UHD Graphics 620 and therefore runs PyTorch using CPU support.
+
+Local development will primarily be used for:
+- Data exploration and preprocessing.
+- Model implementation.
+- Small-scale tests.
+- Evaluation and visualization.
+- Prediction program development.
+
+### Google Colab
+
+Google Colab will be considered for computationally intensive model training.
+
+A GPU runtime can provide additional computational resources for fine-tuning DenseNet121 and ViT.
+
+The planned workflow is:
+
+1. Develop and test the code locally.
+2. Transfer the notebook and required project files to Google Colab.
+3. Select a GPU runtime when available.
+4. Load the dataset and pre-trained model weights.
+5. Fine-tune and evaluate the model.
+6. Save model weights and training results.
+7. Transfer the relevant outputs back to the project.
+
+Google Colab availability and GPU resources depend on the account and current service limits.
+
+## 6. Model Comparison
+
+Both models will be evaluated using the same dataset splits and evaluation methodology.
+
+The following metrics will be considered:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- ROC-AUC
+- Confusion matrix
+
+Particular attention will be given to false negative predictions, where a pneumonia image is incorrectly classified as NORMAL.
+
+The comparison will also consider:
+- Training time.
+- Computational requirements.
+- Model complexity.
+- Explainability.
+- Generalization and limitations.
+
+## 7. Explainability
+
+Explainability is an important part of the project because medical image classification requires careful interpretation.
+
+Planned approaches:
+
+- DenseNet121: Grad-CAM.
+- ViT: Attention visualization or another suitable attribution method.
+
+These visualizations will be used to investigate which image regions influence model predictions.
+
+They should not be interpreted as proof that a model has learned clinically meaningful features.
+
+## 8. Model Storage
+
+Trained model weights will be stored locally in the `models/` directory.
+
+Large model files will not be committed to GitHub.
+
+The following information will be documented for each trained model:
+- Model architecture.
+- Pre-trained model source.
+- Training configuration.
+- Dataset version.
+- Evaluation results.
+- Saved model location.
+
+## 9. Current Status
+
+The model architectures and pre-trained model sources have been identified.
+
+No model weights have been downloaded specifically for this project, and no fine-tuning has been performed yet.
+
+The next steps are:
+
+- Finalize the dataset selection.
+- Prepare the image preprocessing pipeline.
+- Implement the model loading procedures.
+- Test both architectures.
+- Plan GPU-based training using Google Colab if needed.
