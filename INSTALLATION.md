@@ -9,6 +9,7 @@ The following tools are required:
 - Python 3.14.x
 - Git
 - Visual Studio Code (recommended)
+- VS Code Python and Jupyter extensions
 - Bash terminal (Git Bash on Windows)
 
 ## 2. Clone the Repository
@@ -110,7 +111,34 @@ Start Jupyter Notebook from the activated virtual environment:
 jupyter notebook
 ```
 
-Alternatively, open the project in Visual Studio Code and select the `.venv` Python interpreter as the notebook kernel.
+### Using VS Code
+
+1. Install the **Python** and **Jupyter** extensions in VS Code.
+2. Open the project in VS Code.
+3. Open `notebooks/data_exploration.ipynb`.
+4. Click **Select Kernel** in the notebook toolbar.
+5. Select **Python (.venv)** from the virtual environment at `.venv/Scripts/python.exe`.
+6. If `.venv` is not listed, activate the environment and register it as a Jupyter kernel:
+
+   ```bash
+   python -m pip install ipykernel
+   python -m ipykernel install --user --name pneumonia-detection-venv --display-name "Python (.venv)"
+   ```
+
+   Reload the VS Code window, reopen the notebook, and select **Python (.venv)** again.
+
+The notebook should use the **Python** language mode, not **SQL**. If the language mode is incorrect, click the language selector in the notebook toolbar and choose **Python**.
+
+Run a notebook cell with **Shift+Enter** or the cell's run button.
+
+The initial setup cell uses the standard library and prints a readiness message:
+
+```python
+from pathlib import Path
+import hashlib
+
+print("Notebook is ready!")
+```
 
 ## 10. Deactivate the Virtual Environment
 
