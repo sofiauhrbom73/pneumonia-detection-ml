@@ -207,6 +207,52 @@ Possible extensions include:
 
 The project will be developed step by step, with emphasis on understanding the Machine Learning workflow, justifying technical decisions, and evaluating model performance.
 
+## Installation and Development Environment
+
+This project uses a Python virtual environment (`venv`) to keep project dependencies isolated from other Python installations.
+
+### 1. Create a Virtual Environment
+
+Open a Bash terminal in the project's root directory and run:
+
+```bash
+python -m venv .venv
+```
+
+### 2. Activate the Virtual Environment
+
+If you are using Git Bash on Windows:
+
+```bash
+source .venv/Scripts/activate
+```
+
+If you are using Bash on Linux or macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+When the environment is activated, `(.venv)` will appear at the beginning of the terminal prompt.
+
+### 3. Deactivate the Virtual Environment
+
+When you are finished working on the project, you can deactivate the environment by running:
+
+```bash
+deactivate
+```
+
+### 4. Install Project Dependencies
+
+Once the virtual environment is activated, install the required packages using:
+
+```bash
+pip install -r requirements.txt
+```
+
+The virtual environment is stored in the `.venv/` directory, which is excluded from Git through `.gitignore`. This means the virtual environment itself will not be uploaded to GitHub.
+
 ---
 
 *This project is part of a Python and Machine Learning course.*
