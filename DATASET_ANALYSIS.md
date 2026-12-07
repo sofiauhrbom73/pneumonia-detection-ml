@@ -122,3 +122,55 @@ The duplicate directory structure can be simplified after the selected source di
 - Finalize the directory structure.
 - Continue image exploration and preprocessing.
 - Document image dimensions, quality, and other relevant characteristics.
+
+## Dataset Split and Identifier Analysis
+
+### Dataset structure
+
+The dataset is divided into three subsets:
+
+- Training: 5,216 images
+- Testing: 624 images
+- Validation: 16 images
+
+### Filename patterns
+
+The dataset uses different filename conventions for the two image classes.
+
+**PNEUMONIA images** use filenames such as:
+
+- `person1000_bacteria_2931.jpeg`
+- `person1000_virus_1681.jpeg`
+
+**NORMAL images** use filenames such as:
+
+- `IM-0115-0001.jpeg`
+- `NORMAL2-IM-1427-0001.jpeg`
+
+### Identifier overlap analysis
+
+Filename-based checks were performed to investigate whether identifiers occur in both the training and test subsets.
+
+For PNEUMONIA images, identifiers were constructed using both the person prefix and the subtype (`bacteria` or `virus`).
+
+| Check | Training keys | Test keys | Overlap |
+|---|---:|---:|---:|
+| PNEUMONIA | 2,443 | 203 | 0 |
+
+For NORMAL images, the complete filename stem was used as the key.
+
+| Check | Training keys | Test keys | Overlap |
+|---|---:|---:|---:|
+| NORMAL | 1,341 | 234 | 0 |
+
+An initial comparison using only the `person` prefix in PNEUMONIA filenames found 170 overlapping prefixes. However, these overlaps disappeared when the subtype was included in the key.
+
+### Limitations
+
+These checks found no identical filename-based keys between the training and test subsets.
+
+However, filename-based matching does not prove patient-level separation. The available dataset does not provide verified patient identifiers or metadata that would allow patient-level overlap to be confirmed.
+
+Therefore, the results should be interpreted as filename-based checks rather than proof that all images belong to different patients across the subsets.
+
+The original training, validation and test splits will be preserved during further analysis.
