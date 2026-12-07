@@ -1,2 +1,9 @@
 /obj
 /bin
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+models/*.pth
+models/*.pt
