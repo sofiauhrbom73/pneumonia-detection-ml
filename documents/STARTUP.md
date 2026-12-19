@@ -51,6 +51,20 @@ python src/visualize_data.py
 
 The chart is saved to `figures/class_distribution.png`.
 
+## Train and Evaluate a Model
+
+Train a DenseNet121 classifier and save the best validation-loss checkpoint:
+
+```bash
+python src/train.py --epochs 5 --batch-size 16
+```
+
+Evaluate the saved checkpoint on the test dataset:
+
+```bash
+python src/evaluate.py --model models/densenet121.pth
+```
+
 ## Run Setup Tests
 
 Verify that required Python packages and project directories are available:
