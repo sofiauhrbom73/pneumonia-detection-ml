@@ -7,6 +7,7 @@ This folder contains detailed documentation for the project.
 - [Installation](INSTALLATION.md) - Environment setup and dependencies.
 - [Startup](STARTUP.md) - Running notebooks and project scripts.
 - [Project workflow](WORKFLOW.md) - Development phases and methodology.
+- [Code structure](CODE_STRUCTURE.md) - Python module layout and test coverage workflow.
 
 ## Research and Analysis
 

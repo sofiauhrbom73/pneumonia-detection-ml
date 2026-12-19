@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.data_loader import load_split_manifest
+from src.data_loader import get_split_summary, load_split_manifest
 
 
 def test_load_split_manifest_returns_clean_dataframe():
@@ -20,3 +20,20 @@ def test_load_split_manifest_reports_missing_manifest(tmp_path):
         assert "splits.csv" in str(error)
     else:
         raise AssertionError("Expected FileNotFoundError")
+
+
+def test_get_split_summary_counts_labels():
+    data = pd.DataFrame(
+        {
+            "split": ["train", "train", "test"],
+            "label": ["NORMAL", "PNEUMONIA", "NORMAL"],
+        }
+    )
+
+    summary = get_split_summary(data)
+
+    assert summary.loc[
+        (summary["split"] == "train")
+        & (summary["label"] == "NORMAL"),
+        "count",
+    ].item() == 1

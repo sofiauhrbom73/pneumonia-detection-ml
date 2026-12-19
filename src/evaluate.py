@@ -7,55 +7,25 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import torch
-from sklearn.metrics import (
-    accuracy_score,
-    classification_report,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
+from sklearn.metrics import classification_report, confusion_matrix
 from torch.utils.data import DataLoader
-from torchvision import models
-from torch import nn
 
 try:
     from .data_loader import load_split_manifest
+    from .metrics import calculate_metrics
+    from .models import load_checkpoint
     from .preprocessing import (
         ChestXRayDataset,
         get_evaluation_transforms,
     )
 except ImportError:
     from data_loader import load_split_manifest
+    from metrics import calculate_metrics
+    from models import load_checkpoint
     from preprocessing import (
         ChestXRayDataset,
         get_evaluation_transforms,
     )
-
-
-def load_model(model_path: str | Path, device):
-    model_path = Path(model_path)
-    if not model_path.is_file():
-        raise FileNotFoundError(f"Saved model not found: {model_path}")
-
-    checkpoint = torch.load(model_path, map_location=device)
-    model = models.densenet121(weights=None)
-    model.classifier = nn.Linear(model.classifier.in_features, 2)
-    model.load_state_dict(checkpoint["model_state_dict"])
-    model.to(device)
-    model.eval()
-    return model
-
-
-def calculate_metrics(labels, predictions, probabilities):
-    return {
-        "accuracy": accuracy_score(labels, predictions),
-        "precision": precision_score(labels, predictions, zero_division=0),
-        "recall": recall_score(labels, predictions, zero_division=0),
-        "f1_score": f1_score(labels, predictions, zero_division=0),
-        "roc_auc": roc_auc_score(labels, probabilities),
-    }
 
 
 def save_confusion_matrix(labels, predictions, output_path):
@@ -124,7 +94,7 @@ def main():
 
     try:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        model = load_model(project_root / arguments.model, device)
+        model, _ = load_checkpoint(project_root / arguments.model, device)
 
         data = load_split_manifest(project_root)
         test_dataset = ChestXRayDataset(

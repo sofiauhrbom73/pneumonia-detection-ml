@@ -29,6 +29,8 @@ models/*
 # Jupyter Notebook
 .ipynb_checkpoints/
 .pytest_cache/
+.coverage
+htmlcov/
 
 # IDE
 .vscode/

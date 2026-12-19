@@ -6,10 +6,10 @@ import numpy as np
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
-from torchvision import models
 
 try:
     from .data_loader import load_split_manifest
+    from .models import create_densenet121, save_checkpoint
     from .preprocessing import (
         ChestXRayDataset,
         get_evaluation_transforms,
@@ -17,6 +17,7 @@ try:
     )
 except ImportError:
     from data_loader import load_split_manifest
+    from models import create_densenet121, save_checkpoint
     from preprocessing import (
         ChestXRayDataset,
         get_evaluation_transforms,
@@ -30,12 +31,6 @@ def set_seed(seed: int) -> None:
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-
-
-def create_model() -> nn.Module:
-    model = models.densenet121(weights=None)
-    model.classifier = nn.Linear(model.classifier.in_features, 2)
-    return model
 
 
 def train_epoch(model, loader, criterion, optimizer, device):
@@ -110,7 +105,7 @@ def main():
         )
 
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        model = create_model().to(device)
+        model = create_densenet121().to(device)
         criterion = nn.CrossEntropyLoss()
         optimizer = torch.optim.Adam(
             model.parameters(),
@@ -157,14 +152,11 @@ def main():
 
             if validation_loss < best_validation_loss:
                 best_validation_loss = validation_loss
-                torch.save(
-                    {
-                        "model_state_dict": model.state_dict(),
-                        "epoch": epoch,
-                        "validation_loss": validation_loss,
-                        "class_to_index": {"NORMAL": 0, "PNEUMONIA": 1},
-                    },
+                save_checkpoint(
+                    model,
                     output_path,
+                    epoch,
+                    validation_loss,
                 )
 
         print(f"Saved the best model to {output_path}")

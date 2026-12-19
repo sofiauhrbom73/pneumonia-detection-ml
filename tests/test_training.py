@@ -2,24 +2,25 @@ import pytest
 import torch
 from torch import nn
 
-from src.evaluate import calculate_metrics
+from src.evaluate import save_confusion_matrix
+from src.metrics import calculate_metrics
+from src.models import create_densenet121
 from src.preprocessing import (
     CLASS_TO_INDEX,
     get_evaluation_transforms,
     get_train_transforms,
 )
-from src.train import create_model
 
 
 def test_create_model_has_two_outputs():
-    model = create_model()
+    model = create_densenet121()
 
     assert isinstance(model.classifier, nn.Linear)
     assert model.classifier.out_features == 2
 
 
 def test_create_model_accepts_evaluation_batch():
-    model = create_model()
+    model = create_densenet121()
     model.eval()
     batch = torch.randn(2, 3, 224, 224)
 
@@ -62,3 +63,15 @@ def test_calculate_metrics_handles_small_dataset():
         "roc_auc",
     }
     assert all(0.0 <= value <= 1.0 for value in metrics.values())
+
+
+def test_save_confusion_matrix_creates_file(tmp_path):
+    labels = [0, 1, 1, 0]
+    predictions = [0, 1, 0, 0]
+    output_path = tmp_path / "confusion_matrix.png"
+
+    matrix = save_confusion_matrix(labels, predictions, output_path)
+
+    assert matrix.shape == (2, 2)
+    assert output_path.is_file()
+    assert output_path.stat().st_size > 0

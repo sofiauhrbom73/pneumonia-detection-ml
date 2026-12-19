@@ -83,6 +83,16 @@ python -m pytest tests/test_setup.py -v
 
 Dataset category tests are skipped when the Kaggle dataset is not present locally. The split CSV test does not require the image files.
 
+## Check Test Coverage
+
+Run the complete test suite with branch coverage and an HTML report:
+
+```bash
+python -m pytest tests -v --cov=src --cov-config=.coveragerc --cov-report=term-missing --cov-report=html
+```
+
+The terminal report identifies unexecuted source lines. The detailed HTML report is written to `htmlcov/index.html`.
+
 ## Stop the Application
 
 Press `Ctrl+C` in the Jupyter terminal and confirm to stop the notebook server.

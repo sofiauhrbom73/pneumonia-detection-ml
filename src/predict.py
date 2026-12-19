@@ -3,40 +3,15 @@ from pathlib import Path
 
 from PIL import Image, UnidentifiedImageError
 import torch
-from torch import nn
-from torchvision import models
-
 try:
+    from .models import load_checkpoint
     from .preprocessing import get_evaluation_transforms
 except ImportError:
+    from models import load_checkpoint
     from preprocessing import get_evaluation_transforms
 
 
 INDEX_TO_CLASS = {0: "NORMAL", 1: "PNEUMONIA"}
-
-
-def load_saved_model(model_path: str | Path, device):
-    path = Path(model_path)
-    if not path.is_file():
-        raise FileNotFoundError(f"Saved model not found: {path}")
-
-    try:
-        checkpoint = torch.load(path, map_location=device)
-        model_state = checkpoint["model_state_dict"]
-    except (KeyError, RuntimeError, OSError) as error:
-        raise ValueError(f"Invalid model checkpoint: {path}") from error
-
-    model = models.densenet121(weights=None)
-    model.classifier = nn.Linear(model.classifier.in_features, 2)
-
-    try:
-        model.load_state_dict(model_state)
-    except RuntimeError as error:
-        raise ValueError("Model weights do not match DenseNet121") from error
-
-    model.to(device)
-    model.eval()
-    return model
 
 
 def predict_image(model, image_path: str | Path, device):
@@ -88,7 +63,7 @@ def main():
 
     try:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        model = load_saved_model(project_root / arguments.model, device)
+        model, _ = load_checkpoint(project_root / arguments.model, device)
         image_path = project_root / arguments.image
         result = predict_image(model, image_path, device)
 
