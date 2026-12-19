@@ -1,0 +1,17 @@
+# Project Documentation
+
+This folder contains detailed documentation for the project.
+
+## Guides
+
+- [Installation](INSTALLATION.md) - Environment setup and dependencies.
+- [Startup](STARTUP.md) - Running notebooks and project scripts.
+- [Project workflow](WORKFLOW.md) - Development phases and methodology.
+
+## Research and Analysis
+
+- [Dataset analysis](DATASET_ANALYSIS.md) - Initial dataset exploration and findings.
+- [Dataset research](DATASET_RESEARCH.md) - Alternative dataset comparison.
+- [Model research](MODEL_RESEARCH.md) - DenseNet121 and Vision Transformer research.
+
+Return to the [project overview](../README.md).

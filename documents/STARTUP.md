@@ -1,0 +1,59 @@
+# Startup Guide
+
+This guide describes how to start the notebook and project components after completing the [Installation guide](INSTALLATION.md).
+
+## Start Jupyter
+
+Activate the virtual environment, then start Jupyter Notebook:
+
+```bash
+source .venv/Scripts/activate  # Windows Git Bash
+```
+
+```bash
+jupyter notebook
+```
+
+Open `notebooks/data_exploration.ipynb` and select the project kernel named `Python (.venv)`.
+
+## Run the Notebook
+
+Run cells from top to bottom with **Shift+Enter** or the notebook run button.
+
+The notebook is intended for:
+
+- Loading and inspecting the chest X-ray dataset.
+- Checking image counts and class distribution.
+- Exploring image dimensions and sample images.
+- Preparing for later preprocessing and model experiments.
+
+## Run Project Scripts
+
+The scripts in `src/` are planned components of the model workflow. They should be run from the repository root.
+
+Example commands:
+
+```bash
+python src/train.py
+python src/evaluate.py
+python src/predict.py --image path/to/image.jpeg --model path/to/model.pth
+```
+
+Update these commands if script arguments or workflow names change as implementation progresses.
+
+## Stop the Application
+
+Press `Ctrl+C` in the Jupyter terminal and confirm to stop the notebook server.
+
+Deactivate the virtual environment when finished:
+
+```bash
+deactivate
+```
+
+## Troubleshooting
+
+- If the virtual environment is missing, follow [Installation](INSTALLATION.md).
+- If Jupyter cannot find the project environment, register the kernel as described in the installation guide.
+- If a dataset is missing, verify that it is under `data/chest_xray/`.
+- If imports fail, activate `.venv` and reinstall dependencies from the repository root.
