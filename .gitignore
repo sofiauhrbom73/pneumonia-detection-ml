@@ -28,6 +28,7 @@ models/*
 
 # Jupyter Notebook
 .ipynb_checkpoints/
+.pytest_cache/
 
 # IDE
 .vscode/

@@ -41,6 +41,16 @@ python src/predict.py --image path/to/image.jpeg --model path/to/model.pth
 
 Update these commands if script arguments or workflow names change as implementation progresses.
 
+## Run Setup Tests
+
+Verify that required Python packages and project directories are available:
+
+```bash
+python -m pytest tests/test_setup.py -v
+```
+
+Dataset category tests are skipped when the Kaggle dataset is not present locally. The split CSV test does not require the image files.
+
 ## Stop the Application
 
 Press `Ctrl+C` in the Jupyter terminal and confirm to stop the notebook server.
