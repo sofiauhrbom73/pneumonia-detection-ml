@@ -83,9 +83,89 @@ Explainability will be investigated with Grad-CAM for convolutional models and a
 
 ## Project Status
 
-**Planning / Initial Development**
+**Initial Development**
 
-Dataset acquisition and initial exploration have started. The model training, evaluation, explainability, and prediction program tasks remain in development.
+Dataset acquisition, cleaning, visualization, preprocessing, model training code, evaluation code, and a standalone prediction script have been implemented. Measured model performance and explainability results will be recorded after reproducible model training is complete.
+
+## Report
+
+### Problem
+
+The problem is to classify a chest X-ray image as either **NORMAL** or **PNEUMONIA**. This is a binary image classification task in which the input is an image and the output is a class label with a confidence score.
+
+The system is intended as an educational machine learning experiment. It is not a diagnostic medical device and must not be used to replace professional medical evaluation.
+
+### Data
+
+The project uses the Chest X-Ray Images (Pneumonia) dataset. The dataset contains chest X-ray images from a pediatric population and is organized into training, validation, and test sets.
+
+The project split manifest contains 5,840 image records across the following dataset splits:
+
+| Split | NORMAL | PNEUMONIA | Total |
+|---|---:|---:|---:|
+| Training | 1,073 | 3,099 | 4,172 |
+| Validation | 268 | 776 | 1,044 |
+| Test | 234 | 390 | 624 |
+
+The class distribution is imbalanced: PNEUMONIA represents most of the available examples. The class distribution visualization is stored in [figures/class_distribution.png](figures/class_distribution.png).
+
+### Data Preparation
+
+The manifest is loaded with pandas through [src/data_loader.py](src/data_loader.py). The cleaning process verifies required columns, removes missing values and duplicate image paths, normalizes labels and split names, and removes manifest entries whose image files are missing locally.
+
+Before model input, images are converted to RGB, resized to 224 x 224 pixels, converted to tensors, and normalized using ImageNet channel statistics. Training images also receive a small random horizontal flip and rotation as basic data augmentation.
+
+Missing datasets are not uploaded to GitHub. Invalid image files, missing manifest entries, invalid labels, and image-loading failures are handled with explicit Python exceptions and clear error messages.
+
+### Model and Training
+
+The first model is DenseNet121, initialized with the repository's baseline configuration and trained with a two-class output layer. The implementation uses:
+
+- Cross-entropy loss.
+- Adam optimization.
+- Reproducible random seeds.
+- Separate training and validation sets.
+- The validation loss to select the best saved checkpoint.
+- CPU or CUDA execution depending on availability.
+
+The training entry point is [src/train.py](src/train.py). The save location is `models/densenet121.pth`, but model weights are excluded from GitHub.
+
+### Evaluation
+
+The test set will be used only for final evaluation. [src/evaluate.py](src/evaluate.py) calculates accuracy, precision, recall, F1-score, and ROC-AUC. It also produces a confusion matrix and class-level classification report.
+
+The evaluation metrics should be interpreted together because the dataset is imbalanced. Recall for PNEUMONIA is especially important because a false negative could omit a possible pneumonia case. Accuracy alone does not fully describe this risk.
+
+### Prediction
+
+[src/predict.py](src/predict.py) loads a saved DenseNet121 checkpoint and predicts one image. It prints the predicted class, confidence, and probabilities for both classes. Missing files, unreadable images, invalid checkpoints, and incompatible model weights produce clear errors.
+
+Example:
+
+```bash
+python src/predict.py --image path/to/image.jpeg --model models/densenet121.pth
+```
+
+### Limitations
+
+The current solution has several important limitations:
+
+- No trained model has been measured or documented as clinically valid.
+- The dataset represents mainly pediatric patients and may not generalize to adults or other populations.
+- Dataset performance may depend on differences in imaging devices, acquisition procedures, and hospital workflows.
+- PNEUMONIA combines different causes and may not represent a single clinical diagnosis.
+- The labels reflect the source dataset and may contain annotation or sampling errors.
+- The training dataset is class-imbalanced.
+- The model can make confident predictions on images outside the dataset distribution.
+- Explainability has not yet been validated as a reliable explanation of medical decision-making.
+- The code has not been evaluated for real-time clinical deployment, monitoring, calibration, or privacy requirements.
+- The prediction threshold is based on a basic two-class softmax output rather than a clinically established operating threshold.
+
+### Ethical and Clinical Scope
+
+Chest X-ray interpretation requires clinical context. An automated result should not be used to diagnose pneumonia, prioritize care, replace a radiologist, or determine treatment.
+
+The project can demonstrate a machine learning workflow and compare model behavior, but it cannot establish medical safety or effectiveness.
 
 ## Deliverables
 
