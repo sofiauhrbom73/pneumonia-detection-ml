@@ -7,6 +7,7 @@ This folder contains detailed documentation for the project.
 - [Installation](INSTALLATION.md) - Environment setup and dependencies.
 - [Startup](STARTUP.md) - Running notebooks and project scripts.
 - [Project workflow](WORKFLOW.md) - Development phases and methodology.
+- [Implementation summary](IMPLEMENTATION_SUMMARY.md) - Summary of all completed implementation steps.
 
 ## Research and Analysis
 
