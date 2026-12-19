@@ -8,6 +8,7 @@ This folder contains detailed documentation for the project.
 - [Startup](STARTUP.md) - Running notebooks and project scripts.
 - [Project workflow](WORKFLOW.md) - Development phases and methodology.
 - [Implementation summary](IMPLEMENTATION_SUMMARY.md) - Summary of all completed implementation steps.
+- [Future work](FUTURE_WORK.md) - Remaining improvements and final project work.
 
 ## Research and Analysis
 
