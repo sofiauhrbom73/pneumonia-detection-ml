@@ -35,3 +35,7 @@ data/chest_xray/
 The original manifest contains no missing values or duplicate image paths. Its split name `validation` is normalized to `val` for consistent use in the project.
 
 The chest X-ray image files and trained model weights are not committed to GitHub.
+
+## Data visualization
+
+`src/visualize_data.py` creates `figures/class_distribution.png`. The figure answers whether the NORMAL and PNEUMONIA classes are balanced within each dataset split.

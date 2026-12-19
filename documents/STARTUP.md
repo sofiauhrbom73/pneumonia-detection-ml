@@ -41,6 +41,16 @@ python src/predict.py --image path/to/image.jpeg --model path/to/model.pth
 
 Update these commands if script arguments or workflow names change as implementation progresses.
 
+## Create a Data Visualization
+
+Generate the class distribution figure:
+
+```bash
+python src/visualize_data.py
+```
+
+The chart is saved to `figures/class_distribution.png`.
+
 ## Run Setup Tests
 
 Verify that required Python packages and project directories are available:
