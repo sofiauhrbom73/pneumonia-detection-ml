@@ -65,6 +65,14 @@ Evaluate the saved checkpoint on the test dataset:
 python src/evaluate.py --model models/densenet121.pth
 ```
 
+Predict one chest X-ray image:
+
+```bash
+python src/predict.py --image path/to/image.jpeg --model models/densenet121.pth
+```
+
+The prediction script prints the predicted class, confidence, and probabilities for both classes. Missing files, unreadable images, and invalid model checkpoints return a clear error.
+
 ## Run Setup Tests
 
 Verify that required Python packages and project directories are available:
