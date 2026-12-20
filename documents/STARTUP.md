@@ -51,6 +51,42 @@ python -m pytest tests/test_setup.py -v
 
 Dataset category tests are skipped when the Kaggle dataset is not present locally. The split CSV test does not require the image files.
 
+## Run Unit and Integration Tests Locally
+
+From Git Bash or another Bash shell, run:
+
+```bash
+bash scripts/run_tests.sh
+```
+
+Run only unit tests:
+
+```bash
+python -m pytest tests -m "unit" -v
+```
+
+Run integration tests:
+
+```bash
+python -m pytest tests -m "integration" -v
+```
+
+API and client tests can use the `api` and `client` markers when those layers are implemented.
+
+## Automatic GitHub Testing
+
+The workflow in `.github/workflows/ci.yml` runs on pushes to `main` and pull requests.
+
+It has separate stages for:
+
+1. Unit tests.
+2. Integration tests.
+3. Optional deployment to Render after both test stages pass.
+
+To enable Render deployment, add a GitHub repository secret named `RENDER_DEPLOY_HOOK_URL` containing the deploy hook for the Render service. Do not commit the deploy URL.
+
+The deployment stage runs only for pushes to `main` and only when the secret is configured.
+
 ## Stop the Application
 
 Press `Ctrl+C` in the Jupyter terminal and confirm to stop the notebook server.

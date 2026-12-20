@@ -10,3 +10,4 @@ jupyter
 ipykernel
 seaborn
 pytest
+pytest-cov
