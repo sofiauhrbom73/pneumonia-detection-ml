@@ -73,6 +73,18 @@ python -m pytest tests -m "integration" -v
 
 API and client tests can use the `api` and `client` markers when those layers are implemented.
 
+## Use the Real Dataset in Local Integration Tests
+
+Place the downloaded chest X-ray dataset under `data/chest_xray/`. The existing `.gitignore` rule ignores `data/*`, so image files and nested dataset folders are not committed.
+
+The real-dataset integration tests:
+
+- Skip when `data/chest_xray/` is unavailable.
+- Count JPEG and PNG images locally.
+- Verify the expected train, validation, and test class folders.
+
+They do not download the Kaggle dataset or require Kaggle credentials in GitHub Actions.
+
 ## Automatic GitHub Testing
 
 The workflow in `.github/workflows/ci.yml` runs on pushes to `main` and pull requests.
