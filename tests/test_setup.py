@@ -6,6 +6,7 @@ import pytest
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.unit
 
 
 @pytest.mark.parametrize(
