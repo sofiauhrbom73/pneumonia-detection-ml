@@ -92,6 +92,54 @@ python -m pytest tests -v --cov=src --cov-config=.coveragerc --cov-report=term-m
 ```
 
 The terminal report identifies unexecuted source lines. The detailed HTML report is written to `htmlcov/index.html`.
+=======
+## Run Unit and Integration Tests Locally
+
+From Git Bash or another Bash shell, run:
+
+```bash
+bash scripts/run_tests.sh
+```
+
+Run only unit tests:
+
+```bash
+python -m pytest tests -m "unit" -v
+```
+
+Run integration tests:
+
+```bash
+python -m pytest tests -m "integration" -v
+```
+
+API and client tests can use the `api` and `client` markers when those layers are implemented.
+
+## Use the Real Dataset in Local Integration Tests
+
+Place the downloaded chest X-ray dataset under `data/chest_xray/`. The existing `.gitignore` rule ignores `data/*`, so image files and nested dataset folders are not committed.
+
+The real-dataset integration tests:
+
+- Skip when `data/chest_xray/` is unavailable.
+- Count JPEG and PNG images locally.
+- Verify the expected train, validation, and test class folders.
+
+They do not download the Kaggle dataset or require Kaggle credentials in GitHub Actions.
+
+## Automatic GitHub Testing
+
+The workflow in `.github/workflows/ci.yml` runs on pushes to `main` and pull requests.
+
+It has separate stages for:
+
+1. Unit tests.
+2. Integration tests.
+3. Optional deployment to Render after both test stages pass.
+
+To enable Render deployment, add a GitHub repository secret named `RENDER_DEPLOY_HOOK_URL` containing the deploy hook for the Render service. Do not commit the deploy URL.
+
+The deployment stage runs only for pushes to `main` and only when the secret is configured.
 
 ## Stop the Application
 
