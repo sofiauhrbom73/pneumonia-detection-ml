@@ -41,6 +41,38 @@ python src/predict.py --image path/to/image.jpeg --model path/to/model.pth
 
 Update these commands if script arguments or workflow names change as implementation progresses.
 
+## Create a Data Visualization
+
+Generate the class distribution figure:
+
+```bash
+python src/visualize_data.py
+```
+
+The chart is saved to `figures/class_distribution.png`.
+
+## Train and Evaluate a Model
+
+Train a DenseNet121 classifier and save the best validation-loss checkpoint:
+
+```bash
+python src/train.py --epochs 5 --batch-size 16
+```
+
+Evaluate the saved checkpoint on the test dataset:
+
+```bash
+python src/evaluate.py --model models/densenet121.pth
+```
+
+Predict one chest X-ray image:
+
+```bash
+python src/predict.py --image path/to/image.jpeg --model models/densenet121.pth
+```
+
+The prediction script prints the predicted class, confidence, and probabilities for both classes. Missing files, unreadable images, and invalid model checkpoints return a clear error.
+
 ## Run Setup Tests
 
 Verify that required Python packages and project directories are available:
@@ -51,6 +83,16 @@ python -m pytest tests/test_setup.py -v
 
 Dataset category tests are skipped when the Kaggle dataset is not present locally. The split CSV test does not require the image files.
 
+## Check Test Coverage
+
+Run the complete test suite with branch coverage and an HTML report:
+
+```bash
+python -m pytest tests -v --cov=src --cov-config=.coveragerc --cov-report=term-missing --cov-report=html
+```
+
+The terminal report identifies unexecuted source lines. The detailed HTML report is written to `htmlcov/index.html`.
+=======
 ## Run Unit and Integration Tests Locally
 
 From Git Bash or another Bash shell, run:

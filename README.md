@@ -17,6 +17,10 @@ An educational deep learning project that explores and compares models for detec
 
 The project investigates whether pre-trained deep learning models can classify chest X-ray images as **NORMAL** or **PNEUMONIA**.
 
+**Problem statement:** The project predicts whether a chest X-ray image shows signs of pneumonia or not, making this a **binary image classification** problem.
+
+**Dataset choice:** The [Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) dataset was selected because it provides labelled X-ray images for two relevant classes and is suitable for a first comparison of convolutional and transformer-based image models.
+
 The planned models are:
 
 - DenseNet121, a convolutional neural network.
