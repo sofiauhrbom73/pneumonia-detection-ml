@@ -8,6 +8,7 @@ This folder contains detailed documentation for the project.
 - [Startup](STARTUP.md) - Running notebooks and project scripts.
 - [Project workflow](WORKFLOW.md) - Development phases and methodology.
 - [Code structure](CODE_STRUCTURE.md) - Python module layout and test coverage workflow.
+- [CI/CD and testing process](FINAL_PROCESS_HANDOFF.md) - Documentation of the testing, automation, and deployment setup.
 - [Implementation summary](IMPLEMENTATION_SUMMARY.md) - Summary of all completed implementation steps.
 - [Future work](FUTURE_WORK.md) - Remaining improvements and final project work.
 
