@@ -253,3 +253,28 @@ def test_main_fold_option_reports_exact_matches_separately(tmp_path, monkeypatch
 
     assert audit.main() == 0
     assert "Exact-content groups crossing these boundaries: 1" in capsys.readouterr().out
+
+
+def test_main_fold_option_uses_explicit_fold_file(tmp_path, monkeypatch, capsys):
+    data = tmp_path / "data"
+    data.mkdir()
+    mapped = data / "cv_folds_mapped.csv"
+    write_folds(mapped, valid_fold_rows())
+    monkeypatch.setattr(audit, "__file__", str(tmp_path / "src" / "audit_near_duplicates.py"))
+    monkeypatch.setattr(audit, "load_fingerprints", lambda root: fold_test_images())
+    monkeypatch.setattr(
+        "sys.argv", ["audit_near_duplicates", "--folds", "--fold-file", str(mapped), "--top", "0"]
+    )
+
+    assert audit.main() == 0
+    assert "fold-1 + fold-2: 2 pairs" in capsys.readouterr().out
+
+
+def test_main_rejects_fold_file_without_folds(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["audit_near_duplicates", "--fold-file", "mapped.csv"])
+
+    with pytest.raises(SystemExit) as error:
+        audit.main()
+
+    assert error.value.code == 2
+    assert "--fold-file requires --folds" in capsys.readouterr().err

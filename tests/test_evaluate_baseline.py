@@ -101,6 +101,19 @@ def test_baseline_cli_reports_missing_folds(tmp_path, monkeypatch, capsys):
     write_baseline_data(tmp_path)
     (tmp_path / "data" / "cv_folds.csv").unlink()
     monkeypatch.setattr(baseline, "__file__", str(tmp_path / "src" / "evaluate_baseline.py"))
+    monkeypatch.setattr("sys.argv", ["evaluate_baseline"])
 
     assert baseline.main() == 1
     assert "Baseline error:" in capsys.readouterr().err
+
+
+def test_baseline_cli_uses_explicit_fold_file(tmp_path, monkeypatch, capsys):
+    write_baseline_data(tmp_path)
+    original = tmp_path / "data" / "cv_folds.csv"
+    mapped = tmp_path / "data" / "cv_folds_mapped.csv"
+    original.rename(mapped)
+    monkeypatch.setattr(baseline, "__file__", str(tmp_path / "src" / "evaluate_baseline.py"))
+    monkeypatch.setattr("sys.argv", ["evaluate_baseline", "--fold-file", str(mapped)])
+
+    assert baseline.main() == 0
+    assert "Fold 1: train 8, validation 6, predicts PNEUMONIA" in capsys.readouterr().out

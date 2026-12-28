@@ -1,3 +1,4 @@
+import argparse
 import csv
 import sys
 from pathlib import Path
@@ -17,7 +18,9 @@ from .audit_splits import read_manifest_rows
 from .create_cv_folds import FOLD_COUNT, read_fold_assignments
 
 
-def evaluate_baseline(project_root: str | Path):
+def evaluate_baseline(
+    project_root: str | Path, fold_file: str | Path = Path("data") / "cv_folds.csv"
+):
     root = Path(project_root)
     rows = list(read_manifest_rows(root))
     if not any(split == "test" for split, _, _, _ in rows):
@@ -26,7 +29,7 @@ def evaluate_baseline(project_root: str | Path):
     training = {
         path: label for split, label, path, _ in rows if split in {"train", "val"}
     }
-    assignments = read_fold_assignments(root / "data" / "cv_folds.csv", training)
+    assignments = read_fold_assignments(root / fold_file, training)
     results = []
 
     for fold in range(1, FOLD_COUNT + 1):
@@ -77,9 +80,12 @@ def evaluate_baseline(project_root: str | Path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Evaluate the majority-class baseline on CV folds.")
+    parser.add_argument("--fold-file", default=str(Path("data") / "cv_folds.csv"))
+    arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     try:
-        results = evaluate_baseline(root)
+        results = evaluate_baseline(root, arguments.fold_file)
     except (OSError, ValueError, csv.Error) as error:
         print(f"Baseline error: {error}", file=sys.stderr)
         return 1
@@ -94,6 +100,10 @@ def main():
         "roc_auc",
     )
     print("Provisional cross-validation baseline; test images are not evaluated.")
+    fold_path = root / arguments.fold_file
+    print(f"Fold file: {fold_path}")
+    if fold_path.resolve() == (root / "data" / "cv_folds.csv").resolve():
+        print("Warning: the original filename-based folds have known mapped-identifier overlaps.")
     for result in results:
         print(
             f"\nFold {result['fold']}: train {result['training_count']}, "

@@ -82,11 +82,11 @@ Tasks:
 
 Choose and document the number of folds, random seed, grouping approach, and fold assignments before comparing models. Use verified patient groups if available; investigate filename-derived groups and duplicate images as possible leakage risks. Where reliable grouping is not possible, document the limitation rather than claiming patient-level separation.
 
-Provisional grouped fold assignments can be created with `python -m src.create_cv_folds`; model training does not yet consume them. Do not overwrite the current manifest. Near-duplicate review and the remaining exit-gate checks are still required before full training.
+Provisional grouped fold assignments can be created using the assessed external mapping as described in `STARTUP.md`; model training does not yet consume them. Do not overwrite the current manifest. Near-duplicate review and the remaining exit-gate checks are still required before full training.
 
-The fold generator combines the manifest's train and validation entries, uses three folds and seed 42, and keeps connected SHA-256 content matches and PNEUMONIA `person ID + bacteria/virus` filename keys together. NORMAL images are grouped only when their file contents match. It rejects exact-content or filename-key groups crossing into test, conflicting labels for identical files, and unrecognized PNEUMONIA filenames. It writes a separate `data/cv_folds.csv`, excludes test images, and refuses to overwrite an existing output. Filename groups are a precaution, not verified patient IDs; unresolved near-duplicates and patient overlap remain limitations.
+The mapped fold generator combines the manifest's train and validation entries, uses three folds and seed 42, and keeps connected external identifiers, identical files, and identical decoded grayscale images together. It checks the mapping against local pixels, rejects known groups crossing into test and unmapped training images, writes `data/cv_folds_mapped.csv`, and refuses to overwrite an existing output. The original filename-based `data/cv_folds.csv` remains for historical comparison and has known mapped-identifier overlaps.
 
-An external identifier mapping associated 737 groups with images in multiple current folds, including 183 NORMAL-only and 554 PNEUMONIA-only groups. Local pixel checks matched the mapping, but its identifiers have not been independently verified against original patient records, and 66 test images were unmatched. Review the grouping strategy and rebuild the training folds before using them for model comparison. Re-run the baseline after changing folds; keep the original test set unchanged. See `DATASET_ANALYSIS.md` for the method and limitations.
+An external identifier mapping associated 737 groups with images in multiple original provisional folds. The newly generated mapped folds have no mapped identifier groups crossing folds, and the baseline has been re-run on them. Local pixel checks matched the mapping, but its identifiers have not been independently verified against patient records, and 66 test images were unmatched. Near-duplicate and patient-overlap risks remain unresolved; keep the original test set unchanged. See `DATASET_ANALYSIS.md` for the method and limitations.
 
 **Deliverables:**
 - Preserved test-set definition and reproducible, documented training-fold assignments.
@@ -129,7 +129,7 @@ Tasks:
 - Retrain the selected model on the available training data using the chosen settings and save its weights.
 - Document training configurations and decisions.
 
-Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. A provisional majority-class baseline has been evaluated on the grouped folds; cross-validation model training is not yet implemented. The current training script uses a single train/validation split.
+Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. A provisional majority-class baseline has been evaluated on the mapped folds; cross-validation model training is not yet implemented. The current training script uses a single train/validation split.
 
 The local development environment will be used for data exploration, implementation, and testing. Google Colab may be used for computationally intensive model training, depending on available hardware and resources.
 
