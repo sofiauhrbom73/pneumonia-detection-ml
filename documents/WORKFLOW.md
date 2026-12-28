@@ -70,7 +70,7 @@ Tasks:
 
 Tasks:
 - Inspect and validate image data.
-- Create reproducible training, validation, and test splits.
+- Define reproducible cross-validation folds within the original training dataset.
 - Preserve the original test dataset for final evaluation.
 - Apply appropriate image transformations.
 - Prepare data loaders for training, validation, and testing.
@@ -78,13 +78,14 @@ Tasks:
 - Check for potential data leakage.
 - Document preprocessing decisions.
 
-The initial dataset split will use:
-- 80% training data.
-- 20% validation data.
-- The original test dataset kept separate and unchanged.
+**Planned model-selection strategy:** Use the original training dataset for cross-validation and keep the original test dataset separate and unchanged. Each fold uses a different part of the training data for validation; every candidate uses the same fold assignments. The existing manifest's single 80/20 train/validation split is a preliminary implementation, not the planned cross-validation workflow.
+
+Choose and document the number of folds, random seed, grouping approach, and fold assignments before comparing models. Use verified patient groups if available; investigate filename-derived groups and duplicate images as possible leakage risks. Where reliable grouping is not possible, document the limitation rather than claiming patient-level separation.
+
+Cross-validation and fold storage are not yet implemented. Do not overwrite the current manifest until the audit and replacement strategy have been reviewed.
 
 **Deliverables:**
-- `data/splits.csv`
+- Preserved test-set definition and reproducible, documented training-fold assignments.
 - Prepared datasets and documented preprocessing workflow.
 
 #### Phase 3 Exit Gate: Pre-training Validation
@@ -93,16 +94,16 @@ Do not begin full model training until these checks are complete and their resul
 
 - Confirm every manifest row has an allowed label and split, and every listed image path resolves to a readable image.
 - Reconcile manifest counts with the files on disk, broken down by split and class. Record missing, corrupt, duplicate, or unexpected images.
-- Keep the original test split unchanged. Create the validation split only from the training data, and do not use test results to select models, thresholds, or hyperparameters.
+- Keep the original test split unchanged. Create validation folds only from the training data, and do not use test results to select models, thresholds, or hyperparameters.
 - Check for exact and near-duplicate images across splits.
-- Check for group overlap across train, validation, and test. Use verified patient identifiers when available. Filename-derived keys are only a proxy; record their construction and limitations, and do not describe them as proof of patient-level separation.
+- Check for group overlap between each fold's training and validation portions and against test. Use verified patient identifiers when available. Filename-derived keys are only a proxy; record their construction and limitations, and do not describe them as proof of patient-level separation.
 - If an overlap is found, resolve it by rebuilding the affected split from the training data where possible. If reliable grouping is not possible, document the unresolved risk before interpreting model results.
-- Confirm that evaluation preprocessing is identical for both models and that random augmentation is applied only to training images.
+- Document preprocessing for each model, including any required differences in pretrained-weight inputs. Use deterministic validation and test preprocessing; apply random augmentation only to training images.
 - Run the automated tests, then perform a small end-to-end smoke test that verifies training, checkpoint saving/loading, evaluation, and single-image prediction. Do not treat smoke-test metrics as model results.
 - Record the data source/version, split method and seed, class counts, preprocessing, model configuration, and any unresolved limitations.
 - Reconcile the README and startup instructions with what is implemented and what has actually been run. Distinguish implemented code from completed experiments and measured results.
 
-**Current local check to resolve:** The manifest currently has 5,840 entries with existing image paths. A filename-derived `person ID + bacteria/virus` key check found 270 keys shared between train and validation, and no such shared keys between either split and test. These are filename-based observations, not verified patient identifiers. Treat the train/validation overlap as an unresolved leakage risk until the split is reviewed or rebuilt; preserve the test split during that work.
+**Current local checks to resolve:** The manifest currently has 5,840 entries with existing image paths. A filename-derived `person ID + bacteria/virus` key check found 270 keys shared between train and validation, and no such shared keys between either split and test. A file-content hash check also found 9 groups shared between train and validation. Filename-based groups are not verified patient identifiers. Treat the train/validation overlap as an unresolved leakage risk until the split is reviewed or rebuilt; preserve the test split during that work. See `DATASET_ANALYSIS.md` for the checks and their limitations.
 
 ### Phase 4 – Model Development
 
@@ -116,27 +117,30 @@ Planned architectures:
 Tasks:
 - Load pre-trained models.
 - Adapt classification layers for the two target classes.
-- Fine-tune the models using the training dataset.
-- Monitor training and validation performance.
-- Save trained model weights.
+- Choose a primary selection metric in advance and calculate it consistently for every candidate.
+- Train and validate both models on the same cross-validation folds, starting each fold with fresh model and optimizer state.
+- Include a majority-class baseline, determined from each fold's training portion, and evaluate it on the same validation folds and metrics.
+- Record per-fold results and summarize their variation, as well as mean performance.
+- Select the approach and training settings from cross-validation results, without consulting test results.
+- Retrain the selected model on the available training data using the chosen settings and save its weights.
 - Document training configurations and decisions.
 
-Both models will use the same documented dataset splits to ensure a fair comparison.
+Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. Cross-validation and baseline evaluation are planned; the current training script uses a single train/validation split.
 
 The local development environment will be used for data exploration, implementation, and testing. Google Colab may be used for computationally intensive model training, depending on available hardware and resources.
 
-**Deliverable:** Two trained models.
+**Deliverable:** Cross-validation comparison and a retrained selected model.
 
 ### Phase 5 – Model Evaluation and Comparison
 
 **Objective:** Compare model performance and understand their strengths and weaknesses.
 
 Tasks:
-- Evaluate both models on the same test dataset.
+- After model selection, evaluate the retrained selected model and the baseline on the same original test dataset.
 - Calculate accuracy, precision, recall, F1-score, and ROC-AUC.
 - Generate confusion matrices.
 - Examine false positives and false negatives.
-- Compare model performance.
+- Report the cross-validation comparison alongside the final test results; do not use test results to select or tune a model.
 - Discuss results and limitations.
 
 **Deliverable:** Model comparison and evaluation report.
@@ -253,17 +257,17 @@ Before considering a phase complete:
 
 ## 6. Experimental Reproducibility
 
-Both model architectures will use the same documented data splits and evaluation methodology.
+Both model architectures and the baseline will use the same documented cross-validation folds and evaluation methodology.
 
 To make experiments reproducible, record:
-- Dataset split definitions.
+- Dataset and test-set definitions, cross-validation fold assignments, and grouping assumptions.
 - Random seeds.
 - Image preprocessing settings.
 - Model architectures and pre-trained weight versions.
 - Training configurations and hyperparameters.
-- Evaluation metrics and results.
+- Selection metric, per-fold results, summary statistics, and final test results.
 
-Dataset split definitions are stored in `data/splits.csv`.
+The current single-split definition is stored in `data/splits.csv`; the cross-validation fold representation remains to be designed and implemented.
 
 ## 7. Ethical Considerations and Project Limitations
 
