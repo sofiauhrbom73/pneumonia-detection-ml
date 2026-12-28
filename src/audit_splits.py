@@ -15,14 +15,10 @@ except ImportError:
 PNEUMONIA_KEY = re.compile(r"^(person\d+)_(bacteria|virus)_", re.IGNORECASE)
 
 
-def audit_splits(project_root: str | Path):
+def read_manifest_rows(project_root: str | Path):
     root = Path(project_root).resolve()
     manifest_path = root / "data" / "splits.csv"
-    hashes = defaultdict(list)
-    filename_keys = defaultdict(list)
     seen_paths = set()
-    pneumonia_count = 0
-    unrecognized_count = 0
     row_count = 0
 
     with manifest_path.open(encoding="utf-8-sig", newline="") as manifest:
@@ -63,26 +59,37 @@ def audit_splits(project_root: str | Path):
                     f"Image file missing in manifest row {row_number}: {image_path}"
                 )
             seen_paths.add(path)
-
-            digest = hashlib.sha256()
-            with path.open("rb") as image:
-                for block in iter(lambda: image.read(1024 * 1024), b""):
-                    digest.update(block)
-            entry = (split, image_path)
-            hashes[digest.hexdigest()].append(entry)
-
-            if label == "PNEUMONIA":
-                pneumonia_count += 1
-                match = PNEUMONIA_KEY.match(path.name)
-                if match:
-                    key = f"{match.group(1).lower()}_{match.group(2).lower()}"
-                    filename_keys[key].append(entry)
-                else:
-                    unrecognized_count += 1
             row_count += 1
+            yield split, label, image_path, path
 
     if not row_count:
         raise ValueError("Manifest contains no image rows")
+
+
+def audit_splits(project_root: str | Path):
+    hashes = defaultdict(list)
+    filename_keys = defaultdict(list)
+    pneumonia_count = 0
+    unrecognized_count = 0
+    row_count = 0
+
+    for split, label, image_path, path in read_manifest_rows(project_root):
+        digest = hashlib.sha256()
+        with path.open("rb") as image:
+            for block in iter(lambda: image.read(1024 * 1024), b""):
+                digest.update(block)
+        entry = (split, image_path)
+        hashes[digest.hexdigest()].append(entry)
+
+        if label == "PNEUMONIA":
+            pneumonia_count += 1
+            match = PNEUMONIA_KEY.match(path.name)
+            if match:
+                key = f"{match.group(1).lower()}_{match.group(2).lower()}"
+                filename_keys[key].append(entry)
+            else:
+                unrecognized_count += 1
+        row_count += 1
 
     def cross_split_groups(groups):
         return {

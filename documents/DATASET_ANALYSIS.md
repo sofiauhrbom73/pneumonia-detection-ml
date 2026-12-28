@@ -235,6 +235,27 @@ Use `python -m src.audit_splits --details` to list the matched groups and their 
 
 On the current local manifest, the audit reports 9 hash groups and 270 filename-key groups spanning train and validation; all 4,265 PNEUMONIA filenames match the key pattern. An exit status of zero means the scan completed, not that the data is leakage-free. Matching filenames do not prove patient identity, NORMAL filenames are not grouped as patients, and near-duplicates and image readability are not checked by this command.
 
+### Near-duplicate screening
+
+On 2026-12-28, a read-only screen compared images assigned to different manifest splits. It corrected image orientation using EXIF metadata where available, converted images to grayscale, and computed a 64-bit horizontal difference fingerprint from a 9-by-8 resized image. The preliminary threshold was at most 2 differing bits. Pairs with matching SHA-256 file-content hashes were excluded because the exact-content audit reports those separately.
+
+| Split pair | Candidate pairs |
+|---|---:|
+| Test / train | 3,912 |
+| Test / validation | 895 |
+| Train / validation | 4,628 |
+| **Total** | **9,435** |
+
+These are **pairs**, not unique images or confirmed duplicates. Similar chest X-rays can produce similar fingerprints, and the threshold has not been validated against known duplicates. Conversely, transformations such as cropping, rotation, or contrast changes can cause true near-duplicates to be missed. The scan does not identify patients or establish patient-level separation.
+
+To repeat the screen and inspect its five most similar grayscale-thumbnail examples:
+
+```bash
+python -m src.audit_near_duplicates
+```
+
+Use `--top 20` to show more ranked examples or `--details` to list all candidates in scan order. Each candidate is also assigned a mean absolute difference between 64-by-64 grayscale thumbnails, on a 0-to-255 scale; a lower value prioritizes review but is not a validated duplicate threshold. `--max-distance` can adjust the fingerprint threshold. The command does not write or modify images or the manifest. Review candidates as a data-quality exercise, not for model selection, and keep the original test split unchanged.
+
 ## Notebook Cell Guide
 
 The following guide numbers only the code cells in `notebooks/data_exploration.ipynb`, in their current order; each has a Markdown introduction. Numbers may change if cells are added or moved. Most cells assume the notebook's working directory is `notebooks/` and use the original dataset folders, not the manifest assignments. Notebook output can be historical and should be rerun before treating it as a current result.

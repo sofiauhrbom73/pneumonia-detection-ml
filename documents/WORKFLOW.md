@@ -103,7 +103,7 @@ Do not begin full model training until these checks are complete and their resul
 - Record the data source/version, split method and seed, class counts, preprocessing, model configuration, and any unresolved limitations.
 - Reconcile the README and startup instructions with what is implemented and what has actually been run. Distinguish implemented code from completed experiments and measured results.
 
-**Current local checks to resolve:** The manifest currently has 5,840 entries with existing image paths. A filename-derived `person ID + bacteria/virus` key check found 270 keys shared between train and validation, and no such shared keys between either split and test. A file-content hash check also found 9 groups shared between train and validation. Filename-based groups are not verified patient identifiers. Treat the train/validation overlap as an unresolved leakage risk until the split is reviewed or rebuilt; preserve the test split during that work. See `DATASET_ANALYSIS.md` for the checks and their limitations.
+**Current local checks to resolve:** The manifest currently has 5,840 entries with existing image paths. A filename-derived `person ID + bacteria/virus` key check found 270 keys shared between train and validation, and no such shared keys between either split and test. A file-content hash check also found 9 groups shared between train and validation. A preliminary visual screen produced near-duplicate candidates across all split pairs; these are not confirmed duplicates. Filename-based groups are not verified patient identifiers. Treat overlap as an unresolved leakage risk until reviewed; preserve the test split during that work. See `DATASET_ANALYSIS.md` for the checks and their limitations.
 
 ### Phase 4 – Model Development
 
