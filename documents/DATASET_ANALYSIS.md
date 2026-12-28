@@ -272,6 +272,28 @@ On the current local manifest, using scikit-learn 1.9.1, the generator assigned 
 
 These are preliminary fold counts, not model results. The 624 test images are excluded.
 
+### Assessment of an external identifier mapping
+
+On 2026-12-28, a read-only check compared the manifest and provisional folds with the [Kermany Chest X-Ray and OCT patient mapping](https://www.kaggle.com/datasets/rajandasguptaml/kermany-chest-xray-oct-patient-ids-and-splits), version 2, by Rajan Das Gupta (CC BY 4.0). The author reports matching the Kaggle images to Mendeley Data v3 by decoded pixels. The two downloaded metadata files were:
+
+- `cxr_kaggle_patient_map.csv`: SHA-256 `b188cfbc98a5fc09b955d5d0762360eee4cc04583d7b51adb972bf49beea1f69`
+- `cxr_mendeley_v3_files.csv`: SHA-256 `e1632a3c644c379f983f36f90409fe4141f42281127291042020a793d9726375`
+
+For each of the 5,840 manifest images, the local decoded grayscale pixels and dimensions matched the corresponding checksum and dimensions in the published Kaggle mapping. The checksum method was MD5 of the grayscale bytes followed by the ASCII text `widthxheight`, as described in the mapping author's `cxr_hash.py`. MD5 was used here for matching records, not as a security guarantee.
+
+Of the manifest images, 5,774 records were marked `exact_pixels` in the published mapping and agreed with the separately published v3 index on identifier, checksum, and dimensions. All 5,216 training/validation images were among those mapped. The remaining 66 were unmatched NORMAL test images. The 16 images in the original validation folder are not in the manifest and were not part of this check.
+
+| Check using the external identifiers | Result |
+|---|---:|
+| Identifier groups represented in multiple provisional folds | 737 |
+| Of these, NORMAL-only / PNEUMONIA-only groups | 183 / 554 |
+| Training/validation images in those groups | 2,210 |
+| Identifier groups shared by a fold and the matched test images | 0 |
+
+These are **externally derived identifiers**, not patient records verified by this project. The two metadata files come from the same researcher, and this check did not independently compare the original Mendeley image files or verify patient identities. The 66 unmatched test images also prevent a complete identifier-based train/test check. Pixel matches and the external mapping provide evidence that the present folds need review, not proof of patient-level separation or overlap.
+
+The current fold generator groups pneumonia filenames by `person` **and** subtype and does not group different NORMAL files by identifier. The external mapping indicates these choices can leave related identifier groups across folds. Do not treat the current folds as patient-disjoint or use them for the final model comparison. Assess the mapping and rebuild the training folds using an agreed grouping strategy before full training; preserve the original test set. Re-run the baseline after any fold change.
+
 ### Screening the provisional folds
 
 The original near-duplicate screen used the manifest's single train/validation split. The following command instead compares the saved provisional folds with one another and with the unchanged test set:
