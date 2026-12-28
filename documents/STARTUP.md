@@ -79,7 +79,23 @@ By default, it lists the five candidates with the smallest grayscale thumbnail d
 
 These are uncalibrated screening candidates, not confirmed duplicates or patient matches. The thumbnail score is only a way to prioritize review; both false positives and missed near-duplicates are possible. Use test images only for the leakage audit, not model selection or tuning, and do not alter the test split or manifest based on this score alone.
 
+## Prepare Provisional Cross-Validation Folds
+
+From the repository root, run:
+
+```bash
+python -m src.create_cv_folds
+```
+
+This creates `data/cv_folds.csv` from the existing train and validation entries without changing `data/splits.csv`. Test entries are checked for content and filename-group overlap but are not included in the output. The three folds use seed 42 and keep connected identical-file and PNEUMONIA filename-key groups together. NORMAL patient identities are not known. Any group crossing into test causes an error rather than changing the test set. The command refuses to overwrite an existing fold file; preserve or deliberately remove an old file before generating a replacement.
+
+Each row contains an image path, label, validation fold, and group identifier. The file is ignored by Git; preserve the generated file and record the printed scikit-learn version to reproduce an experiment, including when transferring the project to Colab. These folds are provisional: near-duplicate screening and the remaining Phase 3 checks are not complete. The current training script does not use this file.
+
+GitHub Actions runs tests on pull requests and pushes to `main`; its tests use synthetic data rather than the local X-ray dataset. Actual model training can later run locally or in Colab. Do not commit the dataset or credentials.
+
 ## Train and Evaluate a Model
+
+The following commands describe the existing single-split implementation, not the planned cross-validation workflow. Do not start full training or final test evaluation until the Phase 3 exit gate is complete.
 
 Train a DenseNet121 classifier and save the best validation-loss checkpoint:
 

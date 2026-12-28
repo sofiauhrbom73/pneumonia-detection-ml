@@ -82,7 +82,9 @@ Tasks:
 
 Choose and document the number of folds, random seed, grouping approach, and fold assignments before comparing models. Use verified patient groups if available; investigate filename-derived groups and duplicate images as possible leakage risks. Where reliable grouping is not possible, document the limitation rather than claiming patient-level separation.
 
-Cross-validation and fold storage are not yet implemented. Do not overwrite the current manifest until the audit and replacement strategy have been reviewed.
+Provisional grouped fold assignments can be created with `python -m src.create_cv_folds`; model training does not yet consume them. Do not overwrite the current manifest. Near-duplicate review and the remaining exit-gate checks are still required before full training.
+
+The fold generator combines the manifest's train and validation entries, uses three folds and seed 42, and keeps connected SHA-256 content matches and PNEUMONIA `person ID + bacteria/virus` filename keys together. NORMAL images are grouped only when their file contents match. It rejects exact-content or filename-key groups crossing into test, conflicting labels for identical files, and unrecognized PNEUMONIA filenames. It writes a separate `data/cv_folds.csv`, excludes test images, and refuses to overwrite an existing output. Filename groups are a precaution, not verified patient IDs; unresolved near-duplicates and patient overlap remain limitations.
 
 **Deliverables:**
 - Preserved test-set definition and reproducible, documented training-fold assignments.
@@ -125,7 +127,7 @@ Tasks:
 - Retrain the selected model on the available training data using the chosen settings and save its weights.
 - Document training configurations and decisions.
 
-Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. Cross-validation and baseline evaluation are planned; the current training script uses a single train/validation split.
+Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. Grouped fold generation is implemented, but cross-validation training and baseline evaluation are planned; the current training script uses a single train/validation split.
 
 The local development environment will be used for data exploration, implementation, and testing. Google Colab may be used for computationally intensive model training, depending on available hardware and resources.
 
