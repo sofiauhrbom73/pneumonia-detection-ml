@@ -174,3 +174,66 @@ However, filename-based matching does not prove patient-level separation. The av
 Therefore, the results should be interpreted as filename-based checks rather than proof that all images belong to different patients across the subsets.
 
 The original training, validation and test splits will be preserved during further analysis.
+
+## Manifest and Split Audit
+
+The original folder counts above describe 5,856 images, including the 16 images in the original validation folders. The current `data/splits.csv` instead assigns the 5,216 original training images to new training and validation splits and keeps the original 624 test images. The original 16 validation images are not included in this manifest.
+
+### Manifest counts and file existence
+
+On 2026-12-28, the following read-only notebook cell grouped the manifest rows by split and label and checked whether each listed path existed as a file:
+
+```python
+from pathlib import Path
+import pandas as pd
+
+# Assumes the notebook runs from the notebooks folder.
+project_root = Path.cwd().parent
+manifest = pd.read_csv(project_root / "data" / "splits.csv")
+
+print(manifest.groupby(["split", "label"]).size())
+missing = [
+    path for path in manifest["image_path"]
+    if not (project_root / path).is_file()
+]
+print(f"\nManifest rows: {len(manifest)}")
+print(f"Missing image files: {len(missing)}")
+```
+
+| Manifest split | NORMAL | PNEUMONIA | Total |
+|---|---:|---:|---:|
+| Train | 1,073 | 3,099 | 4,172 |
+| Validation | 268 | 776 | 1,044 |
+| Test | 234 | 390 | 624 |
+| **Total** | **1,575** | **4,265** | **5,840** |
+
+All 5,840 listed paths existed. This check does not establish that the images are readable, that labels are correct, or that images and patients are unique across splits.
+
+### Manifest split overlap
+
+A separate check on 2026-12-28 extracted `person ID + bacteria/virus` keys from PNEUMONIA filenames in the manifest. It found 270 keys shared between train and validation, and no shared keys between train and test or validation and test. These are filename-derived groups, not verified patient identifiers; they indicate a possible leakage risk rather than proof of patient overlap or separation.
+
+The earlier duplicate verification compared copies of the original directory structure. It did **not** check for exact or near-duplicate images across the manifest splits. Those checks, image readability, and the train/validation grouping risk remain to be investigated before full training.
+
+## Notebook Cell Guide
+
+The following guide numbers only the code cells in `notebooks/data_exploration.ipynb`, in their current order; each has a Markdown introduction. Numbers may change if cells are added or moved. Most cells assume the notebook's working directory is `notebooks/` and use the original dataset folders, not the manifest assignments. Notebook output can be historical and should be rerun before treating it as a current result.
+
+| Cell | Purpose and important limitations |
+|---|---|
+| 1. Dataset paths | Defines the dataset paths, classes, and original folder splits; reports whether each dataset copy exists. |
+| 2. Compare folder counts | Counts image extensions in each original split and class. If the second copy is missing, reports counts for the first copy only. Requires cell 1. |
+| 3. Compare dataset copies | Compares matching filenames and file hashes in the two directory copies. Skips the comparison if the second copy is missing. Requires cells 1 and 2. It is not a cross-split duplicate audit. |
+| 4. Original folder counts | Counts images per original split and class. These counts do not represent the current manifest's train/validation assignments. |
+| 5. Other files and examples | Lists non-image files under the dataset directory and sample PNEUMONIA filenames. |
+| 6. Person-prefix overlap | Extracts filename prefixes such as `person1000` and compares them across the original folder splits. These prefixes are not verified patient identifiers. |
+| 7. NORMAL filename examples | Lists examples of NORMAL filenames in each original folder split. |
+| 8. Filename patterns | Counts broad filename patterns and displays examples by original split and class. |
+| 9. PNEUMONIA filename keys | Compares `person ID + bacteria/virus` filename keys between the original train and test folders only. It does not check the manifest's train/validation split. |
+| 10. NORMAL filename keys | Compares complete NORMAL filename stems between the original train and test folders. Matching stems are not verified patient IDs. |
+| 11. Proposed train/validation split | Creates an 80/20, class-stratified image-level split from the original training folder in memory, using seed 42. It does not write a file or group related images; the resulting split can have leakage. |
+| 12. Manifest counts and existence | Runs the read-only manifest check documented above. It does not create or alter `splits.csv`. |
+| 13. Write split manifest | Uses the variables created by cell 11 and the original test folder to create `splits_df`, then **overwrites `data/splits.csv`**. Do not run until the split strategy has been reviewed and the existing manifest is intentionally to be replaced. |
+| 14. Check generated paths | Checks whether paths in the in-memory `splits_df` exist; it depends on cell 13 and does not independently reload the saved manifest. Use cell 12 to check the existing manifest without overwriting it. |
+
+Do not use **Run All** while cell 13 can overwrite the manifest. Complete the split audit and document its outcome before replacing split definitions.
