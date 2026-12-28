@@ -302,6 +302,17 @@ On the current local data, using scikit-learn 1.9.1, the three validation folds 
 
 The fold-aware visual screen found 14,750 candidate pairs across fold/fold and fold/test boundaries; these are not confirmed duplicates. The majority-class baseline was re-run on the mapped folds and again achieved mean balanced accuracy 0.5000 and accuracy 0.7429. Neither result proves the data is leakage-free; the remaining Phase 3 checks must be completed before full training.
 
+### Screening the unmapped test images
+
+On 2026-12-28, a read-only follow-up grouped the mapped-fold screen's fold/test candidates by the test image's `match` status in the assessed mapping. The screen used the same maximum fingerprint distance of 2 bits and excluded identical file-content hashes. Counts are pairs unless stated otherwise:
+
+| Test images | Images | Candidate pairs with fold images | Test images with at least one candidate |
+|---|---:|---:|---:|
+| Unmatched | 66 | 475 | 40 |
+| Matched | 558 | 4,332 | 327 |
+
+The 475 unmatched-test pairs involve 332 distinct fold images. Of those pairs, 147 link a NORMAL test image to a NORMAL fold image and 328 link a NORMAL test image to a PNEUMONIA fold image. This is not evidence of incorrect labels: the fingerprint can match unrelated images. The 26 unmatched test images without candidates are not cleared of leakage, since the screen can miss near-duplicates. None of these counts establishes a duplicate or patient match, and the original test set was not changed.
+
 ### Screening the original provisional folds
 
 The original near-duplicate screen used the manifest's single train/validation split. The following historical command compares the original filename-based folds with one another and with the unchanged test set; see `STARTUP.md` for the mapped-fold command:
