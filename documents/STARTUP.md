@@ -101,6 +101,16 @@ This validates the fold file's paths, labels, and fold numbers against the manif
 
 GitHub Actions runs tests on pull requests and pushes to `main`; its tests use synthetic data rather than the local X-ray dataset. Actual model training can later run locally or in Colab. Do not commit the dataset or credentials.
 
+## Run the Provisional Baseline
+
+After creating `data/cv_folds.csv`, run:
+
+```bash
+python -m src.evaluate_baseline
+```
+
+For each fold, the baseline predicts the most common label in the other two folds. It reports balanced accuracy, accuracy, precision, recall, F1, and ROC-AUC for validation, plus the mean and population standard deviation across folds. NORMAL recall is also called specificity. It validates the fold file against the manifest and checks that manifest paths exist, but it does not read image pixels, evaluate test images, write results, or change data. Results remain provisional while leakage risks are unresolved.
+
 ## Train and Evaluate a Model
 
 The following commands describe the existing single-split implementation, not the planned cross-validation workflow. Do not start full training or final test evaluation until the Phase 3 exit gate is complete.

@@ -6,7 +6,7 @@ This document lists the remaining work needed to complete the pneumonia detectio
 
 - Run the training script on the training dataset.
 - Implement cross-validation on shared training-data folds to compare models and select training settings.
-- Include a majority-class baseline and use the same predefined selection metric for every candidate.
+- Compare the models with the implemented majority-class baseline using balanced accuracy and the same folds and metrics.
 - Record the training and validation loss for each epoch.
 - Save the trained model as `models/densenet121.pth`.
 - Consider class weighting or another class-balance strategy if PNEUMONIA recall remains low.

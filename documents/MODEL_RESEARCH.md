@@ -123,9 +123,25 @@ Google Colab availability and GPU resources depend on the account and current se
 
 ## 6. Model Comparison
 
-Both models and a majority-class baseline will be compared on the same cross-validation folds from the training data. A primary selection metric will be chosen before the comparison, and per-fold results and their variation will be reported. The original test set will remain untouched until the approach and settings have been selected.
+Both models and a majority-class baseline will be compared on the same cross-validation folds from the training data. Balanced accuracy is the primary selection metric, and per-fold results and their variation will be reported. The original test set will remain untouched until the approach and settings have been selected.
 
-Provisional grouped fold assignments can be generated, but cross-validation training and baseline evaluation are not yet implemented.
+Provisional grouped fold assignments and a cross-validation baseline are implemented, but cross-validation training for the models is not. The existing DenseNet code initializes with `weights=None`; pretrained weights remain planned, not implemented.
+
+### Provisional baseline result
+
+The majority-class baseline chooses the most frequent label from each fold's training portion and predicts that label for every validation image; it does not read image pixels. On the local provisional folds, it predicted PNEUMONIA in all three:
+
+| Metric | Mean across three folds |
+|---|---:|
+| Balanced accuracy | 0.5000 |
+| Accuracy | 0.7429 |
+| PNEUMONIA precision | 0.7429 |
+| PNEUMONIA recall | 1.0000 |
+| NORMAL recall (specificity) | 0.0000 |
+| PNEUMONIA F1 | 0.8525 |
+| ROC-AUC | 0.5000 |
+
+These are preliminary validation results, not test results. The command reports each fold and the population standard deviation across folds. High pneumonia recall and accuracy here are misleading on their own: the baseline predicts no NORMAL images. Balanced accuracy averages recall for both classes. Near-duplicate and patient-overlap risks remain unresolved.
 
 The following metrics will be considered:
 

@@ -64,46 +64,16 @@ def load_fingerprints(project_root: str | Path):
 
 def apply_fold_assignments(fingerprints, folds_path: str | Path):
     if __package__:
-        from .create_cv_folds import FOLD_COUNT
+        from .create_cv_folds import read_fold_assignments
     else:
-        from create_cv_folds import FOLD_COUNT
+        from create_cv_folds import read_fold_assignments
 
     training = {
-        image.image_path: image for image in fingerprints if image.split in {"train", "val"}
+        image.image_path: image.label
+        for image in fingerprints
+        if image.split in {"train", "val"}
     }
-    assignments = {}
-    with Path(folds_path).open(encoding="utf-8-sig", newline="") as file:
-        reader = csv.DictReader(file)
-        if (
-            reader.fieldnames is None
-            or len(reader.fieldnames) != len(set(reader.fieldnames))
-            or not {"image_path", "label", "fold"}.issubset(reader.fieldnames)
-        ):
-            raise ValueError("Fold file must contain image_path, label, and fold columns")
-        for line, row in enumerate(reader, start=2):
-            if None in row or any(
-                not row[key] or not row[key].strip()
-                for key in ("image_path", "label", "fold")
-            ):
-                raise ValueError(f"Missing or extra fields in fold file row {line}")
-            path = row["image_path"].strip()
-            label = row["label"].strip().upper()
-            fold = row["fold"].strip()
-            if path in assignments:
-                raise ValueError(f"Duplicate image in fold file: {path}")
-            if path not in training:
-                raise ValueError(f"Fold file contains an image outside train/validation: {path}")
-            if label != training[path].label:
-                raise ValueError(f"Fold file label does not match manifest: {path}")
-            if fold not in {str(number) for number in range(1, FOLD_COUNT + 1)}:
-                raise ValueError(f"Invalid fold number in row {line}: {fold}")
-            assignments[path] = fold
-
-    missing = training.keys() - assignments.keys()
-    if missing:
-        raise ValueError(f"Fold file is missing {len(missing)} train/validation images")
-    if set(assignments.values()) != {str(number) for number in range(1, FOLD_COUNT + 1)}:
-        raise ValueError("Fold file does not contain every expected fold")
+    assignments = read_fold_assignments(folds_path, training)
     if not any(image.split == "test" for image in fingerprints):
         raise ValueError("Manifest has no test images")
 
