@@ -119,7 +119,7 @@ Planned architectures:
 Tasks:
 - Load pre-trained models.
 - Adapt classification layers for the two target classes.
-- Choose a primary selection metric in advance and calculate it consistently for every candidate.
+- Use balanced accuracy as the primary selection metric and calculate it consistently for every candidate. Also report pneumonia recall and the other documented metrics.
 - Train and validate both models on the same cross-validation folds, starting each fold with fresh model and optimizer state.
 - Include a majority-class baseline, determined from each fold's training portion, and evaluate it on the same validation folds and metrics.
 - Record per-fold results and summarize their variation, as well as mean performance.
@@ -127,7 +127,7 @@ Tasks:
 - Retrain the selected model on the available training data using the chosen settings and save its weights.
 - Document training configurations and decisions.
 
-Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. Grouped fold generation is implemented, but cross-validation training and baseline evaluation are planned; the current training script uses a single train/validation split.
+Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. A provisional majority-class baseline has been evaluated on the grouped folds; cross-validation model training is not yet implemented. The current training script uses a single train/validation split.
 
 The local development environment will be used for data exploration, implementation, and testing. Google Colab may be used for computationally intensive model training, depending on available hardware and resources.
 

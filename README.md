@@ -77,7 +77,7 @@ pneumonia-detection-ml/
 
 ## Evaluation
 
-The models will be compared using accuracy, precision, recall, F1-score, ROC-AUC, and confusion matrices. False negatives receive particular attention because a missed pneumonia case is especially important in a screening context.
+Balanced accuracy is the primary comparison metric. Accuracy, precision, recall, F1-score, ROC-AUC, and confusion matrices will also be reported. False negatives receive particular attention because a missed pneumonia case is especially important in a screening context.
 
 Explainability will be investigated with Grad-CAM for convolutional models and a suitable attention or attribution method for Vision Transformer.
 
@@ -85,7 +85,7 @@ Explainability will be investigated with Grad-CAM for convolutional models and a
 
 **Planning / Initial Development**
 
-Dataset acquisition and initial exploration have started. The model training, evaluation, explainability, and prediction program tasks remain in development.
+Dataset acquisition and initial exploration have started, and a provisional cross-validation baseline has been evaluated. Model training, final evaluation, explainability, and the prediction program remain in development.
 
 ## Deliverables
 

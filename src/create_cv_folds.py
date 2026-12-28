@@ -18,6 +18,43 @@ FOLD_COUNT = 3
 RANDOM_SEED = 42
 
 
+def read_fold_assignments(folds_path: str | Path, training_labels: dict[str, str]):
+    assignments = {}
+    with Path(folds_path).open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        if (
+            reader.fieldnames is None
+            or len(reader.fieldnames) != len(set(reader.fieldnames))
+            or not {"image_path", "label", "fold"}.issubset(reader.fieldnames)
+        ):
+            raise ValueError("Fold file must contain image_path, label, and fold columns")
+        for line, row in enumerate(reader, start=2):
+            if None in row or any(
+                not row[key] or not row[key].strip()
+                for key in ("image_path", "label", "fold")
+            ):
+                raise ValueError(f"Missing or extra fields in fold file row {line}")
+            path = row["image_path"].strip()
+            label = row["label"].strip().upper()
+            fold = row["fold"].strip()
+            if path in assignments:
+                raise ValueError(f"Duplicate image in fold file: {path}")
+            if path not in training_labels:
+                raise ValueError(f"Fold file contains an image outside train/validation: {path}")
+            if label != training_labels[path]:
+                raise ValueError(f"Fold file label does not match manifest: {path}")
+            if fold not in {str(number) for number in range(1, FOLD_COUNT + 1)}:
+                raise ValueError(f"Invalid fold number in row {line}: {fold}")
+            assignments[path] = fold
+
+    missing = training_labels.keys() - assignments.keys()
+    if missing:
+        raise ValueError(f"Fold file is missing {len(missing)} train/validation images")
+    if set(assignments.values()) != {str(number) for number in range(1, FOLD_COUNT + 1)}:
+        raise ValueError("Fold file does not contain every expected fold")
+    return assignments
+
+
 def create_folds(project_root: str | Path):
     rows = sorted(read_manifest_rows(project_root), key=lambda row: row[2])
     parents = list(range(len(rows)))
