@@ -313,6 +313,22 @@ On 2026-12-28, a read-only follow-up grouped the mapped-fold screen's fold/test 
 
 The 475 unmatched-test pairs involve 332 distinct fold images. Of those pairs, 147 link a NORMAL test image to a NORMAL fold image and 328 link a NORMAL test image to a PNEUMONIA fold image. This is not evidence of incorrect labels: the fingerprint can match unrelated images. The 26 unmatched test images without candidates are not cleared of leakage, since the screen can miss near-duplicates. None of these counts establishes a duplicate or patient match, and the original test set was not changed.
 
+### Follow-up correlation screen
+
+On 2026-12-28, a second read-only screen compared each of the 66 unmatched test images with all 5,216 mapped-fold images: 344,256 comparisons, without filtering by the earlier fingerprint. Images were EXIF-transposed, converted to grayscale, and resized to 64 by 64 pixels with Lanczos. Each thumbnail was mean-centered and normalized to unit length; its dot product with another normalized thumbnail is their normalized correlation. No thumbnail had zero variance.
+
+| Correlation threshold | Test images with at least one match at or above threshold | Image pairs at or above threshold |
+|---|---:|---:|
+| 0.90 | 34 | 883 |
+| 0.95 | 0 | 0 |
+| 0.98 | 0 | 0 |
+
+The highest correlation was approximately 0.946. Separately, within the 475 earlier fingerprint candidates, 26 pairs reached 0.90 and none reached 0.95. Thresholds summarize similarity, not confirmed duplicates: resizing and correlation can miss transformed images or give similar scores to different images. These results do not identify patients or establish that the 66 test images are independent of training images. The test set, manifest, and folds were not modified.
+
+The thresholds include values reported by [Vangala et al.](https://arxiv.org/abs/2609.37848), a preprint about this benchmark. Their [published audit](https://github.com/bhanuprakashvangala/PediatricCXR-EvaluationChoices) reports 14 of 624 released test images with a best training-image correlation of at least 0.95 and none at 0.98, while a difference hash at radius 5 flagged 582. This is a separate analysis with its own preprocessing and dataset handling, not independent verification of this project's results or proof of patient separation. Its correlation thresholds are not validated patient-identity tests.
+
+The original [Mendeley version 3 description](https://data.mendeley.com/datasets/rscbjbr9sj/3) mentions randomized identifiers and independent patients, but its filename and directory examples also describe OCT images. The description alone does not provide identifiers for the 66 unmatched Kaggle X-rays or independently verify this project's mapping. Reliable identity information for those images remains unavailable in the sources assessed here.
+
 ### Screening the original provisional folds
 
 The original near-duplicate screen used the manifest's single train/validation split. The following historical command compares the original filename-based folds with one another and with the unchanged test set; see `STARTUP.md` for the mapped-fold command:
