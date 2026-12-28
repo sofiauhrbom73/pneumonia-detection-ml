@@ -81,20 +81,22 @@ These are uncalibrated screening candidates, not confirmed duplicates or patient
 
 ## Prepare Provisional Cross-Validation Folds
 
-From the repository root, run:
+Download `cxr_kaggle_patient_map.csv` from version 2 of the [external mapping](https://www.kaggle.com/datasets/rajandasguptaml/kermany-chest-xray-oct-patient-ids-and-splits) by Rajan Das Gupta (CC BY 4.0), and place it in `data/`. From the repository root in Windows, run:
 
 ```bash
-python -m src.create_cv_folds
+python -m src.create_cv_folds --mapping "data\cxr_kaggle_patient_map.csv"
 ```
 
-This creates `data/cv_folds.csv` from the existing train and validation entries without changing `data/splits.csv`. Test entries are checked for content and filename-group overlap but are not included in the output. The three folds use seed 42 and keep connected identical-file and PNEUMONIA filename-key groups together. NORMAL patient identities are not known. Any group crossing into test causes an error rather than changing the test set. The command refuses to overwrite an existing fold file; preserve or deliberately remove an old file before generating a replacement.
+On Colab or another Unix environment, use forward slashes in the file path. The command verifies the mapping file's SHA-256 checksum against the assessed version and checks local image pixels and metadata against it. It creates `data/cv_folds_mapped.csv` with three folds and seed 42, grouping connected mapped identifiers, identical files, and identical decoded grayscale pixels. It rejects unmapped training images, conflicting labels for identical images, and known groups crossing into test. Unmapped test images are counted and remain an unresolved limitation. The manifest, images, and original test set are unchanged; an existing output is never overwritten.
 
-Each row contains an image path, label, validation fold, and group identifier. The file is ignored by Git; preserve the generated file and record the printed scikit-learn version to reproduce an experiment, including when transferring the project to Colab. These folds are provisional: near-duplicate screening and the remaining Phase 3 checks are not complete. The current training script does not use this file.
+Each row contains an image path, label, validation fold, and group identifier. Both the mapping and fold file are ignored by Git; preserve them and record the printed scikit-learn version to reproduce an experiment, including when transferring the project to Colab. These folds are provisional: external identifiers are not verified patient records, 66 test images lack mapped identifiers, and near-duplicate and other Phase 3 risks remain. The current training script does not use this file.
+
+The original `data/cv_folds.csv` and the command without `--mapping` are retained for historical comparison only: mapped identifiers cross those older folds. The audit and baseline default to the old file for compatibility, so specify the mapped file explicitly.
 
 To screen the provisional fold boundaries and the test boundary, run:
 
 ```bash
-python -m src.audit_near_duplicates --folds --top 20
+python -m src.audit_near_duplicates --folds --fold-file "data\cv_folds_mapped.csv" --top 20
 ```
 
 This validates the fold file's paths, labels, and fold numbers against the manifest, then reports exact-content groups separately from visual candidates. It only compares different folds or a fold with test; candidates in the same fold are not reported. The command does not modify the fold file, manifest, or images. Visual candidates are unconfirmed and the screen can miss near-duplicates; do not treat it as patient-level verification.
@@ -103,10 +105,10 @@ GitHub Actions runs tests on pull requests and pushes to `main`; its tests use s
 
 ## Run the Provisional Baseline
 
-After creating `data/cv_folds.csv`, run:
+After creating `data/cv_folds_mapped.csv`, run:
 
 ```bash
-python -m src.evaluate_baseline
+python -m src.evaluate_baseline --fold-file "data\cv_folds_mapped.csv"
 ```
 
 For each fold, the baseline predicts the most common label in the other two folds. It reports balanced accuracy, accuracy, precision, recall, F1, and ROC-AUC for validation, plus the mean and population standard deviation across folds. NORMAL recall is also called specificity. It validates the fold file against the manifest and checks that manifest paths exist, but it does not read image pixels, evaluate test images, write results, or change data. Results remain provisional while leakage risks are unresolved.

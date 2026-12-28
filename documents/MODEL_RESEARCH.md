@@ -143,7 +143,7 @@ The majority-class baseline chooses the most frequent label from each fold's tra
 
 These are preliminary validation results, not test results. The command reports each fold and the population standard deviation across folds. High pneumonia recall and accuracy here are misleading on their own: the baseline predicts no NORMAL images. Balanced accuracy averages recall for both classes. Near-duplicate and patient-overlap risks remain unresolved.
 
-An external identifier mapping subsequently indicated groups spanning these provisional folds. The baseline must be re-run if the folds are rebuilt; the present results are not a final model comparison. See `DATASET_ANALYSIS.md`.
+An external identifier mapping subsequently indicated groups spanning the original provisional folds. The baseline was re-run on separately generated mapped-identifier folds and produced the same rounded metrics above. The identifiers remain externally derived and 66 test images are unmapped; these are not final model-comparison results. See `DATASET_ANALYSIS.md`.
 
 The following metrics will be considered:
 

@@ -127,6 +127,10 @@ def main():
         help="Compare provisional cross-validation folds and the test set instead of manifest splits.",
     )
     parser.add_argument(
+        "--fold-file",
+        help="Fold assignment CSV to use with --folds (default: data/cv_folds.csv).",
+    )
+    parser.add_argument(
         "--top",
         type=int,
         default=5,
@@ -137,13 +141,18 @@ def main():
         parser.error("--max-distance must be between 0 and 64")
     if arguments.top < 0:
         parser.error("--top must be non-negative")
+    if arguments.fold_file is not None and not arguments.fold_file.strip():
+        parser.error("--fold-file must not be empty")
+    if arguments.fold_file and not arguments.folds:
+        parser.error("--fold-file requires --folds")
     project_root = Path(__file__).resolve().parents[1]
 
     try:
         fingerprints = load_fingerprints(project_root)
         if arguments.folds:
             fingerprints = apply_fold_assignments(
-                fingerprints, project_root / "data" / "cv_folds.csv"
+                fingerprints,
+                project_root / (arguments.fold_file or Path("data") / "cv_folds.csv"),
             )
         split_counts = Counter()
         distance_counts = Counter()
@@ -172,6 +181,10 @@ def main():
     print(f"Manifest images: {len(fingerprints)}")
     if arguments.folds:
         print("Comparison: provisional validation folds and the unchanged test set")
+        fold_path = project_root / (arguments.fold_file or Path("data") / "cv_folds.csv")
+        print(f"Fold file: {fold_path}")
+        if fold_path.resolve() == (project_root / "data" / "cv_folds.csv").resolve():
+            print("Warning: the original filename-based folds have known mapped-identifier overlaps.")
         hash_splits = defaultdict(set)
         for fingerprint in fingerprints:
             hash_splits[fingerprint.content_hash].add(fingerprint.split)

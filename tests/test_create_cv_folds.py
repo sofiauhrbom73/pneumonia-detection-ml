@@ -91,6 +91,7 @@ def test_main_writes_folds_once_without_overwriting_manifest(tmp_path, monkeypat
     write_dataset(tmp_path, example_images())
     manifest = (tmp_path / "data" / "splits.csv").read_bytes()
     monkeypatch.setattr(create_cv_folds, "__file__", str(tmp_path / "src" / "create_cv_folds.py"))
+    monkeypatch.setattr("sys.argv", ["create_cv_folds"])
 
     assert create_cv_folds.main() == 0
     output = tmp_path / "data" / "cv_folds.csv"

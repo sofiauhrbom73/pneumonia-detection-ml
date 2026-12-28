@@ -256,9 +256,9 @@ python -m src.audit_near_duplicates
 
 Use `--top 20` to show more ranked examples or `--details` to list all candidates in scan order. Each candidate is also assigned a mean absolute difference between 64-by-64 grayscale thumbnails, on a 0-to-255 scale; a lower value prioritizes review but is not a validated duplicate threshold. `--max-distance` can adjust the fingerprint threshold. The command does not write or modify images or the manifest. Review candidates as a data-quality exercise, not for model selection, and keep the original test split unchanged.
 
-### Provisional cross-validation folds
+### Original provisional cross-validation folds
 
-`python -m src.create_cv_folds` creates three stratified, grouped validation folds from the existing train and validation entries, using seed 42. Groups connect identical file contents and PNEUMONIA filename keys transitively; NORMAL images have no patient grouping beyond identical files. The generator rejects a group crossing the test boundary and keeps the original manifest and test set unchanged. It writes `data/cv_folds.csv`, refuses to overwrite that file, and reports the scikit-learn version.
+The original mode, `python -m src.create_cv_folds`, creates three stratified, grouped validation folds from the existing train and validation entries, using seed 42. Groups connect identical file contents and PNEUMONIA filename keys transitively; NORMAL images have no patient grouping beyond identical files. The generator rejects a group crossing the test boundary and keeps the original manifest and test set unchanged. It writes `data/cv_folds.csv`, refuses to overwrite that file, and reports the scikit-learn version. These older folds have known mapped-identifier overlaps; use the mapped option described below instead.
 
 The filename keys are not verified patient IDs, and this grouping does not resolve visually similar files with different hashes. Review of near-duplicate candidates and other Phase 3 checks remains necessary before interpreting model results. The current training code does not yet use the generated folds.
 
@@ -290,13 +290,21 @@ Of the manifest images, 5,774 records were marked `exact_pixels` in the publishe
 | Training/validation images in those groups | 2,210 |
 | Identifier groups shared by a fold and the matched test images | 0 |
 
-These are **externally derived identifiers**, not patient records verified by this project. The two metadata files come from the same researcher, and this check did not independently compare the original Mendeley image files or verify patient identities. The 66 unmatched test images also prevent a complete identifier-based train/test check. Pixel matches and the external mapping provide evidence that the present folds need review, not proof of patient-level separation or overlap.
+These are **externally derived identifiers**, not patient records verified by this project. The two metadata files come from the same researcher, and this check did not independently compare the original Mendeley image files or verify patient identities. The 66 unmatched test images also prevent a complete identifier-based train/test check. Pixel matches and the external mapping provided evidence that the original folds needed review, not proof of patient-level separation or overlap.
 
-The current fold generator groups pneumonia filenames by `person` **and** subtype and does not group different NORMAL files by identifier. The external mapping indicates these choices can leave related identifier groups across folds. Do not treat the current folds as patient-disjoint or use them for the final model comparison. Assess the mapping and rebuild the training folds using an agreed grouping strategy before full training; preserve the original test set. Re-run the baseline after any fold change.
+The original fold generator grouped pneumonia filenames by `person` **and** subtype and did not group different NORMAL files by identifier. The external mapping indicates these choices can leave related identifier groups across folds. Do not treat those original folds as patient-disjoint or use them for the final model comparison.
 
-### Screening the provisional folds
+### Mapped identifier folds
 
-The original near-duplicate screen used the manifest's single train/validation split. The following command instead compares the saved provisional folds with one another and with the unchanged test set:
+The mapped option of `src.create_cv_folds` checks the assessed version 2 mapping's SHA-256 checksum and verifies each manifest image against its mapped grayscale-pixel checksum and dimensions. It creates a separate `data/cv_folds_mapped.csv` from the same 5,216 training/validation images, using three folds and seed 42. Groups connect external identifiers, identical file contents, and identical decoded grayscale pixels transitively. The generator rejects missing training mappings, known groups crossing into test, and conflicting labels for identical images. The 66 unmatched test images remain in the original test set without mapped identifiers.
+
+On the current local data, using scikit-learn 1.9.1, the three validation folds contain 1,739, 1,738, and 1,739 images. The class counts match the earlier table, although 3,391 images received a different fold assignment. A separate check found zero external identifier groups, exact-file groups, or decoded-grayscale checksum groups spanning folds. The held-out test images do not appear in the fold file; no mapped identifier or exact-file group crosses into test. The unmatched test images prevent a complete identifier-based test check. External identifiers remain unverified against patient records.
+
+The fold-aware visual screen found 14,750 candidate pairs across fold/fold and fold/test boundaries; these are not confirmed duplicates. The majority-class baseline was re-run on the mapped folds and again achieved mean balanced accuracy 0.5000 and accuracy 0.7429. Neither result proves the data is leakage-free; the remaining Phase 3 checks must be completed before full training.
+
+### Screening the original provisional folds
+
+The original near-duplicate screen used the manifest's single train/validation split. The following historical command compares the original filename-based folds with one another and with the unchanged test set; see `STARTUP.md` for the mapped-fold command:
 
 ```bash
 python -m src.audit_near_duplicates --folds --top 20
@@ -316,7 +324,7 @@ On the local assignments above, using the same preliminary fingerprint threshold
 
 There were **zero exact-content hash groups crossing these boundaries**. The visual candidates are pairs, not confirmed duplicates or unique images. The screen omits candidates within one fold and can miss transformed near-duplicates. It cannot verify patient separation, so further review and disclosure of residual risk remain necessary.
 
-### Small candidate review
+### Small candidate review of the original folds
 
 On 2026-12-28, an AI-assisted visual review examined one candidate per fold/fold and fold/test boundary. For each boundary, the candidate with the lowest grayscale-thumbnail difference was selected from the screen above; ties were ordered by image paths. This was not an expert review.
 
