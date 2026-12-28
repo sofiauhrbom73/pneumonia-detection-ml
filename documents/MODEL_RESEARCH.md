@@ -125,7 +125,7 @@ Google Colab availability and GPU resources depend on the account and current se
 
 Both models and a majority-class baseline will be compared on the same cross-validation folds from the training data. A primary selection metric will be chosen before the comparison, and per-fold results and their variation will be reported. The original test set will remain untouched until the approach and settings have been selected.
 
-Cross-validation and baseline evaluation are planned and not yet implemented.
+Provisional grouped fold assignments can be generated, but cross-validation training and baseline evaluation are not yet implemented.
 
 The following metrics will be considered:
 

@@ -256,6 +256,22 @@ python -m src.audit_near_duplicates
 
 Use `--top 20` to show more ranked examples or `--details` to list all candidates in scan order. Each candidate is also assigned a mean absolute difference between 64-by-64 grayscale thumbnails, on a 0-to-255 scale; a lower value prioritizes review but is not a validated duplicate threshold. `--max-distance` can adjust the fingerprint threshold. The command does not write or modify images or the manifest. Review candidates as a data-quality exercise, not for model selection, and keep the original test split unchanged.
 
+### Provisional cross-validation folds
+
+`python -m src.create_cv_folds` creates three stratified, grouped validation folds from the existing train and validation entries, using seed 42. Groups connect identical file contents and PNEUMONIA filename keys transitively; NORMAL images have no patient grouping beyond identical files. The generator rejects a group crossing the test boundary and keeps the original manifest and test set unchanged. It writes `data/cv_folds.csv`, refuses to overwrite that file, and reports the scikit-learn version.
+
+The filename keys are not verified patient IDs, and this grouping does not resolve visually similar files with different hashes. Review of near-duplicate candidates and other Phase 3 checks remains necessary before interpreting model results. The current training code does not yet use the generated folds.
+
+On the current local manifest, using scikit-learn 1.9.1, the generator assigned 5,216 images in 3,783 groups:
+
+| Validation fold | NORMAL | PNEUMONIA | Total |
+|---|---:|---:|---:|
+| 1 | 447 | 1,292 | 1,739 |
+| 2 | 447 | 1,291 | 1,738 |
+| 3 | 447 | 1,292 | 1,739 |
+
+These are preliminary fold counts, not model results. The 624 test images are excluded.
+
 ## Notebook Cell Guide
 
 The following guide numbers only the code cells in `notebooks/data_exploration.ipynb`, in their current order; each has a Markdown introduction. Numbers may change if cells are added or moved. Most cells assume the notebook's working directory is `notebooks/` and use the original dataset folders, not the manifest assignments. Notebook output can be historical and should be rerun before treating it as a current result.
