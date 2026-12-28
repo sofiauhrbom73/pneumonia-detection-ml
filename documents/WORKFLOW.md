@@ -87,6 +87,23 @@ The initial dataset split will use:
 - `data/splits.csv`
 - Prepared datasets and documented preprocessing workflow.
 
+#### Phase 3 Exit Gate: Pre-training Validation
+
+Do not begin full model training until these checks are complete and their results are recorded:
+
+- Confirm every manifest row has an allowed label and split, and every listed image path resolves to a readable image.
+- Reconcile manifest counts with the files on disk, broken down by split and class. Record missing, corrupt, duplicate, or unexpected images.
+- Keep the original test split unchanged. Create the validation split only from the training data, and do not use test results to select models, thresholds, or hyperparameters.
+- Check for exact and near-duplicate images across splits.
+- Check for group overlap across train, validation, and test. Use verified patient identifiers when available. Filename-derived keys are only a proxy; record their construction and limitations, and do not describe them as proof of patient-level separation.
+- If an overlap is found, resolve it by rebuilding the affected split from the training data where possible. If reliable grouping is not possible, document the unresolved risk before interpreting model results.
+- Confirm that evaluation preprocessing is identical for both models and that random augmentation is applied only to training images.
+- Run the automated tests, then perform a small end-to-end smoke test that verifies training, checkpoint saving/loading, evaluation, and single-image prediction. Do not treat smoke-test metrics as model results.
+- Record the data source/version, split method and seed, class counts, preprocessing, model configuration, and any unresolved limitations.
+- Reconcile the README and startup instructions with what is implemented and what has actually been run. Distinguish implemented code from completed experiments and measured results.
+
+**Current local check to resolve:** The manifest currently has 5,840 entries with existing image paths. A filename-derived `person ID + bacteria/virus` key check found 270 keys shared between train and validation, and no such shared keys between either split and test. These are filename-based observations, not verified patient identifiers. Treat the train/validation overlap as an unresolved leakage risk until the split is reviewed or rebuilt; preserve the test split during that work.
+
 ### Phase 4 – Model Development
 
 **Objective:** Train and evaluate two different deep learning architectures.
