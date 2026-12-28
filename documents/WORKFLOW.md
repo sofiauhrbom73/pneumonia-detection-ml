@@ -86,6 +86,8 @@ Provisional grouped fold assignments can be created with `python -m src.create_c
 
 The fold generator combines the manifest's train and validation entries, uses three folds and seed 42, and keeps connected SHA-256 content matches and PNEUMONIA `person ID + bacteria/virus` filename keys together. NORMAL images are grouped only when their file contents match. It rejects exact-content or filename-key groups crossing into test, conflicting labels for identical files, and unrecognized PNEUMONIA filenames. It writes a separate `data/cv_folds.csv`, excludes test images, and refuses to overwrite an existing output. Filename groups are a precaution, not verified patient IDs; unresolved near-duplicates and patient overlap remain limitations.
 
+An external identifier mapping associated 737 groups with images in multiple current folds, including 183 NORMAL-only and 554 PNEUMONIA-only groups. Local pixel checks matched the mapping, but its identifiers have not been independently verified against original patient records, and 66 test images were unmatched. Review the grouping strategy and rebuild the training folds before using them for model comparison. Re-run the baseline after changing folds; keep the original test set unchanged. See `DATASET_ANALYSIS.md` for the method and limitations.
+
 **Deliverables:**
 - Preserved test-set definition and reproducible, documented training-fold assignments.
 - Prepared datasets and documented preprocessing workflow.
