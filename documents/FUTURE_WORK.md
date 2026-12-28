@@ -5,14 +5,15 @@ This document lists the remaining work needed to complete the pneumonia detectio
 ## 1. Train the DenseNet121 Model
 
 - Run the training script on the training dataset.
-- Use the validation dataset to select the best checkpoint.
+- Implement cross-validation on shared training-data folds to compare models and select training settings.
+- Include a majority-class baseline and use the same predefined selection metric for every candidate.
 - Record the training and validation loss for each epoch.
 - Save the trained model as `models/densenet121.pth`.
 - Consider class weighting or another class-balance strategy if PNEUMONIA recall remains low.
 
 ## 2. Evaluate the Model
 
-- Run final evaluation on the separate test dataset.
+- After cross-validation selection and retraining, evaluate the selected model and baseline on the separate test dataset.
 - Record:
   - Accuracy.
   - Precision.
@@ -37,7 +38,7 @@ This document lists the remaining work needed to complete the pneumonia detectio
 - Investigate duplicate or near-duplicate images.
 - Add stronger data-quality checks.
 - Examine image dimensions, corrupt files, and unusual image formats.
-- Consider a stratified validation strategy.
+- Design reproducible, group-aware cross-validation folds where grouping information permits; document uncertainty where it does not.
 - Rebuild and validate the dataset split file if the source data changes.
 
 ## 5. Investigate Explainable AI

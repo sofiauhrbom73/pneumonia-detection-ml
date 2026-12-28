@@ -13,7 +13,7 @@ Two pre-trained architectures have been selected:
 
 Both models will be adapted and fine-tuned using the selected chest X-ray dataset.
 
-The purpose is to compare different approaches to image classification and evaluate their performance on the same test data.
+The purpose is to compare different approaches to image classification using the same cross-validation folds and metrics. A simple baseline will be included; the selected approach and baseline will then be evaluated on the held-out test data.
 
 ## 2. DenseNet121
 
@@ -123,7 +123,9 @@ Google Colab availability and GPU resources depend on the account and current se
 
 ## 6. Model Comparison
 
-Both models will be evaluated using the same dataset splits and evaluation methodology.
+Both models and a majority-class baseline will be compared on the same cross-validation folds from the training data. A primary selection metric will be chosen before the comparison, and per-fold results and their variation will be reported. The original test set will remain untouched until the approach and settings have been selected.
+
+Cross-validation and baseline evaluation are planned and not yet implemented.
 
 The following metrics will be considered:
 

@@ -213,7 +213,15 @@ All 5,840 listed paths existed. This check does not establish that the images ar
 
 A separate check on 2026-12-28 extracted `person ID + bacteria/virus` keys from PNEUMONIA filenames in the manifest. It found 270 keys shared between train and validation, and no shared keys between train and test or validation and test. These are filename-derived groups, not verified patient identifiers; they indicate a possible leakage risk rather than proof of patient overlap or separation.
 
-The earlier duplicate verification compared copies of the original directory structure. It did **not** check for exact or near-duplicate images across the manifest splits. Those checks, image readability, and the train/validation grouping risk remain to be investigated before full training.
+### Initial image and duplicate checks
+
+On 2026-12-28, a read-only check of the local manifest found:
+
+- No missing required fields, invalid labels or split names, duplicate paths, missing files, or disagreements between labels and parent folder names.
+- All 5,840 listed files were identified as JPEG and decoded with Pillow without reported errors or warnings. This does not establish clinical image quality or correct labels.
+- SHA-256 file-content hashes found **9 groups spanning train and validation**, containing 20 manifest entries (10 train and 10 validation). No hash group spanned the manifest test split, and no repeated hash had conflicting labels.
+
+The hash check detects matching file contents, not visually similar files with different bytes. The earlier duplicate verification compared copies of the original directory structure rather than manifest splits. Near-duplicate images and the filename grouping risk still require investigation; the original test set must remain unchanged.
 
 ## Notebook Cell Guide
 
