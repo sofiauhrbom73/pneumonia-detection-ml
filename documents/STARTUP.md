@@ -18,7 +18,7 @@ Open `notebooks/data_exploration.ipynb` and select the project kernel named `Pyt
 
 ## Run the Notebook
 
-Run cells from top to bottom with **Shift+Enter** or the notebook run button.
+Run the needed cells with **Shift+Enter** or the notebook run button. Do not use **Run All**: the manifest-writing cell overwrites `data/splits.csv`. Its Markdown warning explains when it may be run.
 
 The notebook is intended for:
 
@@ -50,6 +50,22 @@ python src/visualize_data.py
 ```
 
 The chart is saved to `figures/class_distribution.png`.
+
+## Audit the Current Dataset Splits
+
+From the repository root, run the read-only audit:
+
+```bash
+python -m src.audit_splits
+```
+
+Add `--details` to list each matching group and its image paths:
+
+```bash
+python -m src.audit_splits --details
+```
+
+The audit checks file-content hashes and PNEUMONIA filename keys across the manifest's train, validation, and test splits. It reports invalid rows, missing files, duplicate paths, and unmatched PNEUMONIA filename patterns rather than silently dropping them. A completed command does not mean the splits are safe: review any reported overlaps. Filename keys do not verify patient identity, and this audit does not detect near-duplicate images or check whether images decode.
 
 ## Train and Evaluate a Model
 

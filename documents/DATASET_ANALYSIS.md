@@ -223,6 +223,18 @@ On 2026-12-28, a read-only check of the local manifest found:
 
 The hash check detects matching file contents, not visually similar files with different bytes. The earlier duplicate verification compared copies of the original directory structure rather than manifest splits. Near-duplicate images and the filename grouping risk still require investigation; the original test set must remain unchanged.
 
+### Repeating the split audit
+
+Run the read-only audit from the repository root:
+
+```bash
+python -m src.audit_splits
+```
+
+Use `python -m src.audit_splits --details` to list the matched groups and their paths. The audit reads `data/splits.csv` directly and reports invalid rows or missing files rather than using the cleaning loader, which can remove them. It checks matching file-content hashes and PNEUMONIA `person ID + bacteria/virus` filename keys across assigned splits; it also reports how many PNEUMONIA filenames do not match that pattern. It does not write or modify the manifest or images.
+
+On the current local manifest, the audit reports 9 hash groups and 270 filename-key groups spanning train and validation; all 4,265 PNEUMONIA filenames match the key pattern. An exit status of zero means the scan completed, not that the data is leakage-free. Matching filenames do not prove patient identity, NORMAL filenames are not grouped as patients, and near-duplicates and image readability are not checked by this command.
+
 ## Notebook Cell Guide
 
 The following guide numbers only the code cells in `notebooks/data_exploration.ipynb`, in their current order; each has a Markdown introduction. Numbers may change if cells are added or moved. Most cells assume the notebook's working directory is `notebooks/` and use the original dataset folders, not the manifest assignments. Notebook output can be historical and should be rerun before treating it as a current result.
