@@ -67,6 +67,18 @@ python -m src.audit_splits --details
 
 The audit checks file-content hashes and PNEUMONIA filename keys across the manifest's train, validation, and test splits. It reports invalid rows, missing files, duplicate paths, and unmatched PNEUMONIA filename patterns rather than silently dropping them. A completed command does not mean the splits are safe: review any reported overlaps. Filename keys do not verify patient identity, and this audit does not detect near-duplicate images or check whether images decode.
 
+### Screen for Possible Near-Duplicates
+
+Run the separate, read-only visual screening command:
+
+```bash
+python -m src.audit_near_duplicates
+```
+
+By default, it lists the five candidates with the smallest grayscale thumbnail differences. To see more ranked examples, use `--top 20`; `--details` prints every candidate in scan order. The `--max-distance` option adjusts the 64-bit visual-fingerprint threshold; its default is 2. Matching file-content hashes are excluded because the split audit above reports them separately.
+
+These are uncalibrated screening candidates, not confirmed duplicates or patient matches. The thumbnail score is only a way to prioritize review; both false positives and missed near-duplicates are possible. Use test images only for the leakage audit, not model selection or tuning, and do not alter the test split or manifest based on this score alone.
+
 ## Train and Evaluate a Model
 
 Train a DenseNet121 classifier and save the best validation-loss checkpoint:
