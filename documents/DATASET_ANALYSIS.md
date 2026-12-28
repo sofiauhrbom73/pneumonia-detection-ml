@@ -272,6 +272,28 @@ On the current local manifest, using scikit-learn 1.9.1, the generator assigned 
 
 These are preliminary fold counts, not model results. The 624 test images are excluded.
 
+### Screening the provisional folds
+
+The original near-duplicate screen used the manifest's single train/validation split. The following command instead compares the saved provisional folds with one another and with the unchanged test set:
+
+```bash
+python -m src.audit_near_duplicates --folds --top 20
+```
+
+On the local assignments above, using the same preliminary fingerprint threshold of 2 bits, it reported:
+
+| Boundary | Candidate pairs |
+|---|---:|
+| Fold 1 / fold 2 | 3,281 |
+| Fold 1 / fold 3 | 3,222 |
+| Fold 2 / fold 3 | 3,400 |
+| Fold 1 / test | 1,543 |
+| Fold 2 / test | 1,690 |
+| Fold 3 / test | 1,574 |
+| **Total** | **14,710** |
+
+There were **zero exact-content hash groups crossing these boundaries**. The visual candidates are pairs, not confirmed duplicates or unique images. The screen omits candidates within one fold and can miss transformed near-duplicates. It cannot verify patient separation, so further review and disclosure of residual risk remain necessary.
+
 ## Notebook Cell Guide
 
 The following guide numbers only the code cells in `notebooks/data_exploration.ipynb`, in their current order; each has a Markdown introduction. Numbers may change if cells are added or moved. Most cells assume the notebook's working directory is `notebooks/` and use the original dataset folders, not the manifest assignments. Notebook output can be historical and should be rerun before treating it as a current result.

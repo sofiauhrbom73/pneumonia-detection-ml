@@ -5,7 +5,7 @@ import io
 import sys
 from bisect import insort
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import combinations
 from pathlib import Path
 
@@ -62,6 +62,59 @@ def load_fingerprints(project_root: str | Path):
     return fingerprints
 
 
+def apply_fold_assignments(fingerprints, folds_path: str | Path):
+    if __package__:
+        from .create_cv_folds import FOLD_COUNT
+    else:
+        from create_cv_folds import FOLD_COUNT
+
+    training = {
+        image.image_path: image for image in fingerprints if image.split in {"train", "val"}
+    }
+    assignments = {}
+    with Path(folds_path).open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        if (
+            reader.fieldnames is None
+            or len(reader.fieldnames) != len(set(reader.fieldnames))
+            or not {"image_path", "label", "fold"}.issubset(reader.fieldnames)
+        ):
+            raise ValueError("Fold file must contain image_path, label, and fold columns")
+        for line, row in enumerate(reader, start=2):
+            if None in row or any(
+                not row[key] or not row[key].strip()
+                for key in ("image_path", "label", "fold")
+            ):
+                raise ValueError(f"Missing or extra fields in fold file row {line}")
+            path = row["image_path"].strip()
+            label = row["label"].strip().upper()
+            fold = row["fold"].strip()
+            if path in assignments:
+                raise ValueError(f"Duplicate image in fold file: {path}")
+            if path not in training:
+                raise ValueError(f"Fold file contains an image outside train/validation: {path}")
+            if label != training[path].label:
+                raise ValueError(f"Fold file label does not match manifest: {path}")
+            if fold not in {str(number) for number in range(1, FOLD_COUNT + 1)}:
+                raise ValueError(f"Invalid fold number in row {line}: {fold}")
+            assignments[path] = fold
+
+    missing = training.keys() - assignments.keys()
+    if missing:
+        raise ValueError(f"Fold file is missing {len(missing)} train/validation images")
+    if set(assignments.values()) != {str(number) for number in range(1, FOLD_COUNT + 1)}:
+        raise ValueError("Fold file does not contain every expected fold")
+    if not any(image.split == "test" for image in fingerprints):
+        raise ValueError("Manifest has no test images")
+
+    return [
+        replace(image, split=f"fold-{assignments[image.image_path]}")
+        if image.split in {"train", "val"}
+        else image
+        for image in fingerprints
+    ]
+
+
 def compare_splits(fingerprints, max_distance):
     if not 0 <= max_distance <= 64:
         raise ValueError("Maximum distance must be between 0 and 64")
@@ -99,6 +152,11 @@ def main():
     )
     parser.add_argument("--details", action="store_true", help="Print all candidate pairs.")
     parser.add_argument(
+        "--folds",
+        action="store_true",
+        help="Compare provisional cross-validation folds and the test set instead of manifest splits.",
+    )
+    parser.add_argument(
         "--top",
         type=int,
         default=5,
@@ -113,6 +171,10 @@ def main():
 
     try:
         fingerprints = load_fingerprints(project_root)
+        if arguments.folds:
+            fingerprints = apply_fold_assignments(
+                fingerprints, project_root / "data" / "cv_folds.csv"
+            )
         split_counts = Counter()
         distance_counts = Counter()
         examples = []
@@ -138,6 +200,13 @@ def main():
         return 1
 
     print(f"Manifest images: {len(fingerprints)}")
+    if arguments.folds:
+        print("Comparison: provisional validation folds and the unchanged test set")
+        hash_splits = defaultdict(set)
+        for fingerprint in fingerprints:
+            hash_splits[fingerprint.content_hash].add(fingerprint.split)
+        exact_groups = sum(len(splits) > 1 for splits in hash_splits.values())
+        print(f"Exact-content groups crossing these boundaries: {exact_groups}")
     print(f"Maximum fingerprint distance: {arguments.max_distance}/64")
     print(f"Candidate cross-split pairs with different file-content hashes: {total}")
     for split_pair, count in sorted(split_counts.items()):

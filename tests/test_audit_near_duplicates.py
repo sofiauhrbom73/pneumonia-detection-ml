@@ -158,3 +158,98 @@ def test_load_fingerprints_reports_unreadable_images(tmp_path):
 
     with pytest.raises(ValueError, match="Could not read image data/bad.png"):
         load_fingerprints(tmp_path)
+
+
+def fold_test_images():
+    thumbnail = np.zeros((64, 64), dtype=np.uint8)
+    return [
+        ImageFingerprint("train", "NORMAL", "a", b"a", 0, thumbnail),
+        ImageFingerprint("train", "NORMAL", "b", b"b", 0, thumbnail),
+        ImageFingerprint("val", "NORMAL", "c", b"c", 0, thumbnail),
+        ImageFingerprint("val", "NORMAL", "d", b"d", 0, thumbnail),
+        ImageFingerprint("test", "NORMAL", "test", b"e", 0, thumbnail),
+    ]
+
+
+def write_folds(path, rows):
+    with path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=["image_path", "label", "fold"])
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def valid_fold_rows():
+    return [
+        {"image_path": "a", "label": "NORMAL", "fold": "1"},
+        {"image_path": "b", "label": "NORMAL", "fold": "2"},
+        {"image_path": "c", "label": "NORMAL", "fold": "3"},
+        {"image_path": "d", "label": "NORMAL", "fold": "1"},
+    ]
+
+
+def test_fold_screen_compares_new_folds_and_preserves_input(tmp_path):
+    folds_path = tmp_path / "cv_folds.csv"
+    write_folds(folds_path, valid_fold_rows())
+    before = folds_path.read_bytes()
+    images = fold_test_images()
+
+    folded = audit.apply_fold_assignments(images, folds_path)
+    pairs = {
+        frozenset((left.image_path, right.image_path))
+        for left, right, _ in compare_splits(folded, max_distance=0)
+    }
+
+    assert frozenset(("a", "b")) in pairs  # Same original split, different folds.
+    assert frozenset(("a", "d")) not in pairs  # Different original splits, same fold.
+    assert frozenset(("a", "test")) in pairs
+    assert images[0].split == "train"
+    assert folds_path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("rows", "message"),
+    [
+        (valid_fold_rows()[:-1], "missing 1"),
+        (valid_fold_rows() + [valid_fold_rows()[0]], "Duplicate image"),
+        (valid_fold_rows() + [{"image_path": "test", "label": "NORMAL", "fold": "1"}], "outside train/validation"),
+        ([{**valid_fold_rows()[0], "label": "PNEUMONIA"}] + valid_fold_rows()[1:], "label does not match"),
+        ([{**valid_fold_rows()[0], "fold": "4"}] + valid_fold_rows()[1:], "Invalid fold"),
+        ([{**valid_fold_rows()[2], "fold": "1"}] + valid_fold_rows()[:2] + valid_fold_rows()[3:], "every expected fold"),
+    ],
+)
+def test_fold_screen_rejects_invalid_assignments(tmp_path, rows, message):
+    folds_path = tmp_path / "cv_folds.csv"
+    write_folds(folds_path, rows)
+
+    with pytest.raises(ValueError, match=message):
+        audit.apply_fold_assignments(fold_test_images(), folds_path)
+
+
+def test_main_fold_option_reports_fold_pairs(tmp_path, monkeypatch, capsys):
+    data = tmp_path / "data"
+    data.mkdir()
+    write_folds(data / "cv_folds.csv", valid_fold_rows())
+    monkeypatch.setattr(audit, "__file__", str(tmp_path / "src" / "audit_near_duplicates.py"))
+    monkeypatch.setattr(audit, "load_fingerprints", lambda root: fold_test_images())
+    monkeypatch.setattr("sys.argv", ["audit_near_duplicates", "--folds", "--top", "0"])
+
+    assert audit.main() == 0
+    output = capsys.readouterr().out
+    assert "Comparison: provisional validation folds and the unchanged test set" in output
+    assert "Exact-content groups crossing these boundaries: 0" in output
+    assert "fold-1 + fold-2: 2 pairs" in output
+    assert "fold-1 + test: 2 pairs" in output
+
+
+def test_main_fold_option_reports_exact_matches_separately(tmp_path, monkeypatch, capsys):
+    data = tmp_path / "data"
+    data.mkdir()
+    write_folds(data / "cv_folds.csv", valid_fold_rows())
+    images = fold_test_images()
+    images[1] = audit.replace(images[1], content_hash=images[0].content_hash)
+    monkeypatch.setattr(audit, "__file__", str(tmp_path / "src" / "audit_near_duplicates.py"))
+    monkeypatch.setattr(audit, "load_fingerprints", lambda root: images)
+    monkeypatch.setattr("sys.argv", ["audit_near_duplicates", "--folds", "--top", "0"])
+
+    assert audit.main() == 0
+    assert "Exact-content groups crossing these boundaries: 1" in capsys.readouterr().out
