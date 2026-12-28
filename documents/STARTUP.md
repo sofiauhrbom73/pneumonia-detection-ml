@@ -91,6 +91,14 @@ This creates `data/cv_folds.csv` from the existing train and validation entries 
 
 Each row contains an image path, label, validation fold, and group identifier. The file is ignored by Git; preserve the generated file and record the printed scikit-learn version to reproduce an experiment, including when transferring the project to Colab. These folds are provisional: near-duplicate screening and the remaining Phase 3 checks are not complete. The current training script does not use this file.
 
+To screen the provisional fold boundaries and the test boundary, run:
+
+```bash
+python -m src.audit_near_duplicates --folds --top 20
+```
+
+This validates the fold file's paths, labels, and fold numbers against the manifest, then reports exact-content groups separately from visual candidates. It only compares different folds or a fold with test; candidates in the same fold are not reported. The command does not modify the fold file, manifest, or images. Visual candidates are unconfirmed and the screen can miss near-duplicates; do not treat it as patient-level verification.
+
 GitHub Actions runs tests on pull requests and pushes to `main`; its tests use synthetic data rather than the local X-ray dataset. Actual model training can later run locally or in Colab. Do not commit the dataset or credentials.
 
 ## Train and Evaluate a Model

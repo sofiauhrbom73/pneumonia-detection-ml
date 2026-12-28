@@ -8,7 +8,10 @@ from pathlib import Path
 import sklearn
 from sklearn.model_selection import StratifiedGroupKFold
 
-from .audit_splits import PNEUMONIA_KEY, read_manifest_rows
+try:
+    from .audit_splits import PNEUMONIA_KEY, read_manifest_rows
+except ImportError:
+    from audit_splits import PNEUMONIA_KEY, read_manifest_rows
 
 
 FOLD_COUNT = 3
