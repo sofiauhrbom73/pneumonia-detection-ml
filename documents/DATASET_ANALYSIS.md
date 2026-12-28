@@ -294,6 +294,21 @@ On the local assignments above, using the same preliminary fingerprint threshold
 
 There were **zero exact-content hash groups crossing these boundaries**. The visual candidates are pairs, not confirmed duplicates or unique images. The screen omits candidates within one fold and can miss transformed near-duplicates. It cannot verify patient separation, so further review and disclosure of residual risk remain necessary.
 
+### Small candidate review
+
+On 2026-12-28, an AI-assisted visual review examined one candidate per fold/fold and fold/test boundary. For each boundary, the candidate with the lowest grayscale-thumbnail difference was selected from the screen above; ties were ordered by image paths. This was not an expert review.
+
+| Boundary | First image | Second image | Difference / 255 | Status |
+|---|---|---|---:|---|
+| Fold 1 / fold 2 | `person344_virus_705.jpeg` | `person652_virus_1234.jpeg` | 13.43 | Uncertain |
+| Fold 1 / fold 3 | `person1146_bacteria_3091.jpeg` | `person371_bacteria_1699.jpeg` | 13.87 | Uncertain |
+| Fold 1 / test | `person1238_bacteria_3194.jpeg` | `person114_bacteria_546.jpeg` | 13.39 | Uncertain |
+| Fold 2 / fold 3 | `person947_bacteria_2872.jpeg` | `person465_bacteria_1980.jpeg` | 12.84 | Uncertain |
+| Fold 2 / test | `person584_virus_1128.jpeg` | `person76_virus_138.jpeg` | 15.34 | Uncertain |
+| Fold 3 / test | `person1523_bacteria_3980.jpeg` | `person114_bacteria_546.jpeg` | 13.05 | Uncertain |
+
+Differences in framing or visible markers appear in some pairs, but these observations do not establish whether images are transformed duplicates or belong to the same patient. No pair was confirmed as a duplicate or cleared as unrelated. This small, non-random sample consists only of PNEUMONIA-labeled images and repeats one test image; it cannot estimate the rate of true duplicates or rule out leakage elsewhere. The original test set, manifest, and fold assignments were not changed.
+
 ## Notebook Cell Guide
 
 The following guide numbers only the code cells in `notebooks/data_exploration.ipynb`, in their current order; each has a Markdown introduction. Numbers may change if cells are added or moved. Most cells assume the notebook's working directory is `notebooks/` and use the original dataset folders, not the manifest assignments. Notebook output can be historical and should be rerun before treating it as a current result.
