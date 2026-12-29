@@ -2,7 +2,7 @@
 
 An educational deep learning project that explores and compares models for detecting pneumonia in chest X-ray images.
 
-> This project is a research prototype. It is not intended for clinical diagnosis or medical decision-making.
+> This project is an educational assignment. It is not intended for medical research, clinical diagnosis, or medical decision-making.
 
 ## Documentation
 

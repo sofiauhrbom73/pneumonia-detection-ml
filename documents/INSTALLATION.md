@@ -155,4 +155,4 @@ deactivate
 - PyTorch is installed separately using the CPU-specific package index.
 - Model training requirements may vary depending on the selected architecture and available hardware.
 
-This project is an educational research prototype and is not intended for clinical diagnosis or medical decision-making.
+This project is an educational assignment and is not intended for medical research, clinical diagnosis, or medical decision-making.

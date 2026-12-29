@@ -97,7 +97,7 @@ This document lists the remaining work needed to complete the pneumonia detectio
 - Document random seeds and model configurations.
 - Record encountered problems and how they were resolved.
 - Add a final conclusion and reflection.
-- Add attribution and license information for the dataset.
+- Verify dataset licensing, attribution, and privacy requirements before redistributing images or publishing a demo.
 - Add instructions for accessing and preparing the data without committing it to Git.
 
 ## 11. Assess Production Readiness
