@@ -82,11 +82,13 @@ Tasks:
 
 Choose and document the number of folds, random seed, grouping approach, and fold assignments before comparing models. Use verified patient groups if available; investigate filename-derived groups and duplicate images as possible leakage risks. Where reliable grouping is not possible, document the limitation rather than claiming patient-level separation.
 
-Provisional grouped fold assignments can be created using the assessed external mapping as described in `STARTUP.md`; model training does not yet consume them. Do not overwrite the current manifest. Near-duplicate review and the remaining exit-gate checks are still required before full training.
+Provisional grouped fold assignments can be created using the assessed external mapping as described in `STARTUP.md`. Fold-aware loaders can select one saved fold for validation and the other two for training, but model training does not yet consume them. Do not overwrite the current manifest. Near-duplicate review and the remaining exit-gate checks are still required before full training.
 
 The mapped fold generator combines the manifest's train and validation entries, uses three folds and seed 42, and keeps connected external identifiers, identical files, and identical decoded grayscale images together. It checks the mapping against local pixels, rejects known groups crossing into test and unmapped training images, writes `data/cv_folds_mapped.csv`, and refuses to overwrite an existing output. The original filename-based `data/cv_folds.csv` remains for historical comparison and has known mapped-identifier overlaps.
 
 An external identifier mapping associated 737 groups with images in multiple original provisional folds. The newly generated mapped folds have no mapped identifier groups crossing folds, and the baseline has been re-run on them. Local pixel checks matched the mapping, but its identifiers have not been independently verified against patient records, and 66 test images were unmatched. A visual screen found candidate fold-image pairs for 40 of those images; a separate correlation screen compared all 66 with every fold image. Neither method establishes or rules out duplicates or patient overlap. Keep the original test set unchanged. See `DATASET_ANALYSIS.md` for the results and limitations.
+
+The fold-aware loaders reuse the existing 224-by-224 grayscale-to-three-channel transforms and ImageNet normalization; random flips and rotations are applied only in training. Validation preprocessing is deterministic. These preliminary choices must still be checked against each chosen pretrained model's requirements, and a complete training/checkpoint/prediction smoke test is still needed.
 
 **Deliverables:**
 - Preserved test-set definition and reproducible, documented training-fold assignments.
