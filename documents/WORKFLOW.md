@@ -98,6 +98,8 @@ The user then reported passing separate manual Colab checks against the assessed
 
 On 2026-12-29, a separate manual Colab loader check passed at Git revision `3d99b7f6b773956d8240100804ece5a729e9c247`. The runtime reported Python 3.13.18, PyTorch 2.14.1+cpu, Torchvision 0.29.1+cpu, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, Pillow 13.0.0, and no CUDA device. Fold 1 had 3,477 training and 1,739 validation images; fold 2 had 3,478 and 1,738; fold 3 had 3,477 and 1,739. One batch of four training and four validation images per fold passed shape, finite-value, and label checks. The saved training and validation paths did not overlap each other or the test paths. This sampled loader check did not train a model, evaluate test images, or validate every transformed image.
 
+On 2026-12-29, the user reported a separate Colab check that downloaded and loaded Torchvision's DenseNet121 ImageNet-1K V1 weights and produced a finite `(1, 2)` output from a synthetic input. CUDA was unavailable. The project's replacement two-class classifier was newly initialized; no training or real-image evaluation was performed. The runtime's Git revision was not reported for this check. The downloaded weights are cached in temporary runtime storage and are not a trained project checkpoint.
+
 These checks do not prove byte-for-byte identity with the local files, verified patient separation, or the absence of near-duplicates. Sixty-six test images still lack mapped identifiers. The Phase 3 gate remains open; see [STARTUP.md](STARTUP.md) and `DATASET_ANALYSIS.md`.
 
 **Deliverables:**
