@@ -147,7 +147,7 @@ Run this from the project root locally or in a Colab environment with the projec
 python -m pytest tests -k synthetic_cv_training_checkpoint_and_prediction -q
 ```
 
-The test uses synthetic images, a randomly initialized DenseNet, reduced 64-by-64 preprocessing, and one epoch per fold. It checks all three folds, checkpoint saving and loading, validation, and single-image prediction. It does not evaluate the held-out test images, download pretrained weights, or produce meaningful model results. It has passed locally; Colab execution is still to be verified.
+The test uses synthetic images, a randomly initialized DenseNet, reduced 64-by-64 preprocessing, and one epoch per fold. It checks all three folds, checkpoint saving and loading, validation, and single-image prediction. It does not evaluate the held-out test images, download pretrained weights, or produce meaningful model results. It has passed locally in a CPU Colab runtime; see `WORKFLOW.md` for the recorded environment.
 
 For Colab, open [colab_smoke_test.ipynb](../notebooks/colab_smoke_test.ipynb) using the [Colab link](https://colab.research.google.com/github/sofiauhrbom73/pneumonia-detection-ml/blob/main/notebooks/colab_smoke_test.ipynb) and run its cells in order. It finds or clones the public repository, checks the environment, and runs the same synthetic test. It does not mount Drive or upload the dataset. Record the displayed revision, package versions, device availability, and result; an existing checkout is not updated automatically. Colab runs code on Google's servers, so share only files you are permitted to use there.
 
@@ -163,7 +163,7 @@ For Colab or another Unix environment, use forward slashes in paths. The default
 
 Each fold starts a new model and optimizer, trains on the other folds, and evaluates its validation fold. The final epoch is saved for each fold; validation scores are not used to select the best epoch. The program writes three checkpoints and `results.json` with per-epoch losses and metrics, per-fold results, their mean and population standard deviation, settings, preprocessing, package versions, and manifest and fold-file checksums. It does not recheck image contents against the mapping, so preserve the dataset used to generate the folds. An existing output directory is never overwritten. An interrupted or failed run may leave an incomplete directory; use a new directory when retrying.
 
-The current preprocessing resizes directly to 224 by 224 and uses ImageNet normalization; it does not use Torchvision's standard resize-and-center-crop inference preset. Document this difference when interpreting results. The ignored checkpoints, results, mapping, and fold file should be preserved outside Git. Test images are not evaluated by this command. A ViT cross-validation workflow, final retraining, and Colab validation are still outstanding.
+The current preprocessing resizes directly to 224 by 224 and uses ImageNet normalization; it does not use Torchvision's standard resize-and-center-crop inference preset. Document this difference when interpreting results. The ignored checkpoints, results, mapping, and fold file should be preserved outside Git. Test images are not evaluated by this command. A ViT cross-validation workflow, final retraining, and Colab validation with the real dataset and pretrained weights are still outstanding.
 
 ## Train and Evaluate a Model
 

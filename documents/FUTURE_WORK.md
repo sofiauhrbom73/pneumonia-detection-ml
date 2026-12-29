@@ -5,7 +5,7 @@ This document lists the remaining work needed to complete the pneumonia detectio
 ## 1. Train the DenseNet121 Model
 
 - Run the training script on the training dataset.
-- Complete and validate cross-validation for both models on the shared training-data folds, including a Colab smoke test.
+- Complete and validate cross-validation for both models on the shared training-data folds, including Colab setup for the real dataset and pretrained weights.
 - Compare the models with the implemented majority-class baseline using balanced accuracy and the same folds and metrics.
 - Record the training and validation loss for each epoch.
 - Save the trained model as `models/densenet121.pth`.
