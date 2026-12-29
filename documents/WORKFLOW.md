@@ -96,6 +96,8 @@ On 2026-12-29, the [Colab data-download notebook](../notebooks/colab_data_downlo
 
 The user then reported passing separate manual Colab checks against the assessed version 2 mapping: all 5,840 manifest images matched its decoded-grayscale pixel digests and dimensions, and all 5,216 preserved fold assignments matched the reconstructed groups without a group crossing folds. The mapping and uploaded fold file matched their expected SHA-256 checksums. The existing verifier computed a temporary fold proposal in memory; its fold numbers were discarded and the saved assignments were not changed. The Git revision and package versions for this data check were not recorded. No model was trained and the original test split was not changed.
 
+On 2026-12-29, a separate manual Colab loader check passed at Git revision `3d99b7f6b773956d8240100804ece5a729e9c247`. The runtime reported Python 3.13.18, PyTorch 2.14.1+cpu, Torchvision 0.29.1+cpu, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, Pillow 13.0.0, and no CUDA device. Fold 1 had 3,477 training and 1,739 validation images; fold 2 had 3,478 and 1,738; fold 3 had 3,477 and 1,739. One batch of four training and four validation images per fold passed shape, finite-value, and label checks. The saved training and validation paths did not overlap each other or the test paths. This sampled loader check did not train a model, evaluate test images, or validate every transformed image.
+
 These checks do not prove byte-for-byte identity with the local files, verified patient separation, or the absence of near-duplicates. Sixty-six test images still lack mapped identifiers. The Phase 3 gate remains open; see [STARTUP.md](STARTUP.md) and `DATASET_ANALYSIS.md`.
 
 **Deliverables:**
