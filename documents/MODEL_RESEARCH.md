@@ -80,7 +80,7 @@ The planned ViT normalization and size are specified by the [checkpoint's prepro
 
 The fold loaders offer ViT preprocessing through `model="vit"`. Like the DenseNet loaders, they convert images to three-channel grayscale, resize directly to 224 × 224, scale to `[0, 1]`, and use random horizontal flips and rotations only for training. ViT normalization is then applied once. Validation preprocessing is deterministic. The loaders use Torchvision transforms, not `ViTImageProcessor`; do not apply that processor's rescaling and normalization again to these tensors.
 
-Local and Colab checks loaded one training and one validation batch from each saved fold with the ViT option. Colab also passed synthetic ViT tests, a pretrained GPU forward pass, and one synthetic training step; see [WORKFLOW.md](WORKFLOW.md#phase-4--model-development). These checks did not train on real data. A full real-data ViT experiment has not yet been run, and the synthetic memory check does not guarantee that it will fit. Model-specific normalization is a difference between the experiments, so results cannot isolate architecture alone.
+Local and Colab checks loaded one training and one validation batch from each saved fold with the ViT option. Colab also passed synthetic ViT tests, a pretrained GPU forward pass, and one synthetic training step before the real-data ViT experiment; see [WORKFLOW.md](WORKFLOW.md#phase-4--model-development). Model-specific normalization is a difference between the experiments, so results cannot isolate architecture alone.
 
 ## 4. Transfer Learning and Fine-Tuning
 
@@ -142,7 +142,7 @@ Google Colab availability and GPU resources depend on the account and current se
 
 Both models and a majority-class baseline will be compared on the same cross-validation folds from the training data. Balanced accuracy is the primary selection metric, and per-fold results and their variation will be reported. The original test set will remain untouched until the approach and settings have been selected.
 
-Provisional grouped fold assignments, the baseline, and DenseNet and ViT cross-validation workflows are implemented. One DenseNet cross-validation experiment has been completed using Torchvision's ImageNet-1K V1 weights and the final epoch for each fold; the original single-split script still initializes with `weights=None`. Real-data ViT cross-validation, final retraining, and held-out test evaluation remain outstanding.
+Provisional grouped fold assignments, the baseline, and DenseNet and ViT cross-validation workflows are implemented. One real-data cross-validation experiment has been completed for each model, using pretrained weights and the final epoch for each fold. The original single-split script still initializes with `weights=None`. Final retraining and held-out test evaluation remain outstanding.
 
 ### Provisional baseline result
 
@@ -175,6 +175,20 @@ The first DenseNet121 run used the same saved mapped folds and evaluated the fin
 | Population standard deviation | 0.0070 | 0.0016 | 0.0153 |
 
 Mean validation accuracy was 0.9868 and mean ROC-AUC was 0.9993. These high scores are preliminary and may be inflated by unresolved image or patient overlap. The external identifiers are not independently verified patient records, 66 test images lack mapped identifiers, and visual screens do not establish independence. No held-out test images were evaluated and no final model was selected or retrained. The three saved checkpoints are fold models, not a final model. See [Dataset analysis](DATASET_ANALYSIS.md) for the limitations.
+
+### Initial ViT cross-validation
+
+The first ViT run used `google/vit-base-patch16-224` at revision `3f49326eb077187dfe1c2a2bb15fbd74e6ab91e3`, with a new two-class head and all parameters trainable. It used the same saved fold and manifest hashes and the same epochs, batch size, optimizer, learning rate, seed, and final-epoch rule as the DenseNet run. It ran on a Colab Tesla T4 at project revision `3b557c6863d36b1c56e8b65c47c4345fcff5d117` with Transformers 5.24.1. The three checkpoints and report were verified against Colab hashes in both Downloads and `models/vit_cv_run_01`.
+
+| Validation fold | Balanced accuracy | PNEUMONIA recall | NORMAL recall |
+|---|---:|---:|---:|
+| 1 | 0.9474 | 0.8971 | 0.9978 |
+| 2 | 0.9846 | 0.9760 | 0.9933 |
+| 3 | 0.9399 | 0.9938 | 0.8859 |
+| Mean | 0.9573 | 0.9556 | 0.9590 |
+| Population standard deviation | 0.0196 | 0.0420 | 0.0517 |
+
+Mean validation accuracy was 0.9565 and mean ROC-AUC was 0.9982. DenseNet's mean balanced accuracy was higher in these initial runs (0.9835 versus 0.9573), but the models use different pretrained weights and normalization, and only one run of each was performed. These results do not establish statistical significance or select a final model. The same unresolved patient and image overlap risks apply; the held-out test set was not evaluated. The saved checkpoints are fold models, not a final retrained model.
 
 The following metrics will be considered:
 
@@ -223,10 +237,9 @@ The following information will be documented for each trained model:
 
 ## 9. Current Status
 
-The model architectures and pre-trained model sources have been identified. DenseNet cross-validation has been run once, and its three fold checkpoints are stored locally outside Git.
+DenseNet and ViT cross-validation have each been run once, and their fold checkpoints are stored locally outside Git.
 
 The next steps are:
 
-- Review ViT experiment settings and run cross-validation on the saved folds.
-- Compare both models and the baseline on the saved folds, documenting limitations.
+- Review the initial comparison of both models and the baseline, including fold variation and limitations.
 - Select and retrain an approach before evaluating the held-out test set.
