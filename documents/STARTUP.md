@@ -170,7 +170,7 @@ One temporary Colab runtime has passed a separate manual image and saved-fold ch
 
 ## DenseNet Cross-Validation
 
-Do not start full training until the Phase 3 exit gate is complete. Once ready, the following command is an example for Windows. Use a new output directory for each experiment:
+The Phase 3 exit gate has been reviewed for the approved educational experiment; see [WORKFLOW.md](WORKFLOW.md#phase-3-exit-gate-pre-training-validation) for the residual limitations. Full training has not yet been run. The following command is an example for Windows. Use a new output directory for each experiment:
 
 ```bash
 python -m src.train_cv --fold-file "data\cv_folds_mapped.csv" --output-dir "models\cv_run_01"

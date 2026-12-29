@@ -315,7 +315,7 @@ The mapped option of `src.create_cv_folds` checks the assessed version 2 mapping
 
 On the current local data, using scikit-learn 1.9.1, the three validation folds contain 1,739, 1,738, and 1,739 images. The class counts match the earlier table, although 3,391 images received a different fold assignment. A separate check found zero external identifier groups, exact-file groups, or decoded-grayscale checksum groups spanning folds. The held-out test images do not appear in the fold file; no mapped identifier or exact-file group crosses into test. The unmatched test images prevent a complete identifier-based test check. External identifiers remain unverified against patient records.
 
-The fold-aware visual screen found 14,750 candidate pairs across fold/fold and fold/test boundaries; these are not confirmed duplicates. The majority-class baseline was re-run on the mapped folds and again achieved mean balanced accuracy 0.5000 and accuracy 0.7429. Neither result proves the data is leakage-free; the remaining Phase 3 checks must be completed before full training.
+The fold-aware visual screen found 14,750 candidate pairs across fold/fold and fold/test boundaries; these are not confirmed duplicates. The majority-class baseline was re-run on the mapped folds and again achieved mean balanced accuracy 0.5000 and accuracy 0.7429. Neither result proves the data is leakage-free. The later Phase 3 gate review and educational-use decision are recorded in [WORKFLOW.md](WORKFLOW.md#phase-3-exit-gate-pre-training-validation).
 
 ### Screening the unmapped test images
 
@@ -348,7 +348,7 @@ The original [Mendeley version 3 description](https://data.mendeley.com/datasets
 
 On 2026-12-29, the project owner chose to continue preparing the educational experiment with the provisional mapped folds and to report the remaining limitations. The 66 unmatched test images already have NORMAL class labels; what is missing is a matched identifier, not a class label. The external identifiers are not independently verified patient records, and visual similarity candidates are neither confirmed duplicates nor proof of independence. Possible overlap within cross-validation or between training and test may therefore inflate measured performance.
 
-The original test set, images, manifest, and saved folds remain unchanged by this decision. Do not use test results to select a model, threshold, or hyperparameters. If reliable evidence later confirms overlap, assess a documented exclusion from the training data while preserving the original test set; update the affected folds and baseline before comparing models. This decision does not establish clinical validity or complete the remaining pre-training checks.
+The original test set, images, manifest, and saved folds remain unchanged by this decision. Do not use test results to select a model, threshold, or hyperparameters. If reliable evidence later confirms overlap, assess a documented exclusion from the training data while preserving the original test set; update the affected folds and baseline before comparing models. This initial decision did not establish clinical validity or by itself complete the pre-training checks; see the later [gate review](WORKFLOW.md#phase-3-exit-gate-pre-training-validation).
 
 ### Screening the original provisional folds
 
