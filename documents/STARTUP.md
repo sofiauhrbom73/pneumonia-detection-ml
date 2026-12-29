@@ -29,7 +29,7 @@ The notebook is intended for:
 
 ## Run Project Scripts
 
-The repository includes DenseNet and ViT cross-validation workflows and older single-split training, test-evaluation, and prediction scripts. Run them from the repository root using the instructions below. One DenseNet cross-validation experiment has been completed; ViT has only been checked with synthetic data.
+The repository includes DenseNet and ViT cross-validation workflows and older single-split training, test-evaluation, and prediction scripts. Run them from the repository root using the instructions below. One DenseNet cross-validation experiment has been completed; ViT has had synthetic model checks and sampled real-data loader checks, but no real-data training.
 
 Complete the Phase 3 exit gate before full training. Do not evaluate the held-out test set until model and training settings have been selected without using test results and the selected approach has been retrained.
 
@@ -142,7 +142,7 @@ train_loader, validation_loader = create_fold_loaders(
 )
 ```
 
-ViT loaders use the same grayscale conversion, resize, and training-only augmentation, but normalize with mean and standard deviation `[0.5, 0.5, 0.5]`. Pixels are already scaled and normalized; do not apply the Hugging Face image processor's rescaling and normalization a second time. Local batches from all three folds and a tiny synthetic ViT cross-validation workflow have been checked; pretrained ViT weights and real-data ViT training have not yet been verified.
+ViT loaders use the same grayscale conversion, resize, and training-only augmentation, but normalize with mean and standard deviation `[0.5, 0.5, 0.5]`. Pixels are already scaled and normalized; do not apply the Hugging Face image processor's rescaling and normalization a second time. Sampled batches from all three folds and synthetic model checks, including a pretrained GPU forward pass, have passed; real-data ViT training has not yet been run.
 
 This only prepares loaders. The cross-validation workflow selects the appropriate option for each model; `src/train.py` still uses the original single split.
 
@@ -202,7 +202,7 @@ The optional `--progress` flag works for both ViT and DenseNet. It prints an ini
 
 The workflow uses the ViT preprocessing described above, not the Hugging Face image processor on already-normalized tensors. ViT checkpoints include their model configuration and can be loaded without another pretrained download using `src.vit_model.load_vit_checkpoint`. They are not compatible with the older DenseNet-only `src/predict.py` and `src/evaluate.py`; don't use those scripts with ViT checkpoints. As with DenseNet, each fold checkpoint is not a final retrained model, and interrupted cross-validation cannot resume.
 
-The reusable Colab DenseNet notebook pins an older DenseNet revision and cannot run this ViT implementation. Set up and verify a checkout containing this implementation before using the ViT command. No pretrained ViT GPU check or real-data ViT experiment has yet been performed.
+The reusable Colab DenseNet notebook pins an older DenseNet revision and cannot run this ViT implementation. Set up and verify a checkout containing this implementation before using the ViT command. Colab ViT preparation checks are recorded in [WORKFLOW.md](WORKFLOW.md#phase-4--model-development); no real-data ViT experiment has yet been performed.
 
 ## Train and Evaluate a Model
 
