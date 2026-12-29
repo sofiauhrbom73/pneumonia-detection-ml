@@ -133,6 +133,19 @@ Do not begin full model training until these checks are complete and their resul
 - Record the data source/version, split method and seed, class counts, preprocessing, model configuration, and any unresolved limitations.
 - Reconcile the README and startup instructions with what is implemented and what has actually been run. Distinguish implemented code from completed experiments and measured results.
 
+**Evidence review, 2026-12-29:**
+
+| Checklist area | Recorded evidence |
+|---|---|
+| Manifest and files | [Dataset analysis](DATASET_ANALYSIS.md#manifest-and-split-audit) records allowed labels and splits, class counts, file reconciliation, and decoding of all 5,840 manifest images. The 16 original validation images are intentionally excluded. |
+| Test separation and groups | The saved three folds contain the 5,216 original training images; the 624 test images remain outside them. Known identifier, exact-file, and grayscale groups were checked across folds and against test. The unmatched test identifiers prevent a complete identifier-based check. |
+| Duplicates and residual risk | Exact and visual screens and the owner's decision are recorded in [Dataset analysis](DATASET_ANALYSIS.md#mapped-identifier-folds). Visual candidates are unconfirmed, and the external identifiers are not verified patient records. |
+| Preprocessing and configuration | [Model research](MODEL_RESEARCH.md#preprocessing-comparison) records the DenseNet and planned ViT preprocessing. [Startup](STARTUP.md#densenet-cross-validation) records the implemented DenseNet defaults; the ViT training workflow is not implemented. |
+| Tests and smoke checks | The local suite and synthetic Colab CPU and GPU checks are recorded above. The smoke tests are not real-data model results. |
+| Documentation | The README distinguishes implemented workflows from completed experiments; [Startup](STARTUP.md) separates cross-validation from older single-split commands and reserves test evaluation until after selection and retraining. |
+
+This review identifies the existing evidence; the gate remains open pending final review. Full training has not begun. Temporary Colab files can disappear on reset, and the cross-validation script cannot resume an interrupted run; preserve the saved folds and download completed checkpoints and results.
+
 **Remaining leakage limitation:** The original manifest's train/validation split had 270 shared filename-derived keys and 9 shared exact-file groups; the newer mapped folds group known identifier, exact-file, and grayscale-pixel matches. Visual candidates remain unconfirmed, external identifiers are not verified patient records, and 66 test images lack mapped identifiers. The documented risk decision does not prove patient separation. Preserve the test set and disclose these limitations when reporting results; see `DATASET_ANALYSIS.md`.
 
 ### Phase 4 – Model Development
