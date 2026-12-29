@@ -137,11 +137,35 @@ Choose validation fold 1, 2, or 3. The other two folds form training; the held-o
 
 The current training transform converts images to three-channel grayscale, resizes to 224 by 224, applies random horizontal flips and rotations, and normalizes with ImageNet statistics. Validation uses the same conversion, resize, and normalization without random augmentation. The loader's shuffle seed controls training order; set the random seeds separately, as above, for augmentation. These are existing preliminary transforms; check the chosen pretrained weights' input requirements before model comparison. Identical results across hardware and library versions are not guaranteed.
 
-This only prepares loaders; `src/train.py` still uses the original single split. Connecting training to folds and running the end-to-end smoke test remain future steps.
+This only prepares loaders. The separate cross-validation training workflow below uses them; `src/train.py` still uses the original single split.
+
+## Synthetic Training Smoke Test
+
+Run this from the project root locally or in a Colab environment with the project dependencies installed:
+
+```bash
+python -m pytest tests -k synthetic_cv_training_checkpoint_and_prediction -q
+```
+
+The test uses synthetic images, a randomly initialized DenseNet, reduced 64-by-64 preprocessing, and one epoch per fold. It checks all three folds, checkpoint saving and loading, validation, and single-image prediction. It does not evaluate the held-out test images, download pretrained weights, or produce meaningful model results. It has passed locally; Colab execution is still to be verified.
+
+## DenseNet Cross-Validation
+
+Do not start full training until the Phase 3 exit gate is complete. Once ready, the following command is an example for Windows. Use a new output directory for each experiment:
+
+```bash
+python -m src.train_cv --fold-file "data\cv_folds_mapped.csv" --output-dir "models\cv_run_01"
+```
+
+For Colab or another Unix environment, use forward slashes in paths. The default uses ImageNet-1K V1 DenseNet121 weights, five epochs, batch size 16, learning rate 0.0001, and seed 42. The first run may download weights. To compare random initialization later, use `--weights random` with a different output directory and record it as a separate experiment.
+
+Each fold starts a new model and optimizer, trains on the other folds, and evaluates its validation fold. The final epoch is saved for each fold; validation scores are not used to select the best epoch. The program writes three checkpoints and `results.json` with per-epoch losses and metrics, per-fold results, their mean and population standard deviation, settings, preprocessing, package versions, and manifest and fold-file checksums. It does not recheck image contents against the mapping, so preserve the dataset used to generate the folds. An existing output directory is never overwritten. An interrupted or failed run may leave an incomplete directory; use a new directory when retrying.
+
+The current preprocessing resizes directly to 224 by 224 and uses ImageNet normalization; it does not use Torchvision's standard resize-and-center-crop inference preset. Document this difference when interpreting results. The ignored checkpoints, results, mapping, and fold file should be preserved outside Git. Test images are not evaluated by this command. A ViT cross-validation workflow, final retraining, and Colab validation are still outstanding.
 
 ## Train and Evaluate a Model
 
-The following commands describe the existing single-split implementation, not the planned cross-validation workflow. Do not start full training or final test evaluation until the Phase 3 exit gate is complete.
+The following commands describe the existing single-split implementation, not the cross-validation workflow. Do not start full training or final test evaluation until the Phase 3 exit gate is complete.
 
 Train a DenseNet121 classifier and save the best validation-loss checkpoint:
 
