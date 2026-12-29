@@ -149,6 +149,8 @@ python -m pytest tests -k synthetic_cv_training_checkpoint_and_prediction -q
 
 The test uses synthetic images, a randomly initialized DenseNet, reduced 64-by-64 preprocessing, and one epoch per fold. It checks all three folds, checkpoint saving and loading, validation, and single-image prediction. It does not evaluate the held-out test images, download pretrained weights, or produce meaningful model results. It has passed locally; Colab execution is still to be verified.
 
+For Colab, open [colab_smoke_test.ipynb](../notebooks/colab_smoke_test.ipynb) using the [Colab link](https://colab.research.google.com/github/sofiauhrbom73/pneumonia-detection-ml/blob/main/notebooks/colab_smoke_test.ipynb) and run its cells in order. It finds or clones the public repository, checks the environment, and runs the same synthetic test. It does not mount Drive or upload the dataset. Record the displayed revision, package versions, device availability, and result; an existing checkout is not updated automatically. Colab runs code on Google's servers, so share only files you are permitted to use there.
+
 ## DenseNet Cross-Validation
 
 Do not start full training until the Phase 3 exit gate is complete. Once ready, the following command is an example for Windows. Use a new output directory for each experiment:
