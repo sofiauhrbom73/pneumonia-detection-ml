@@ -80,7 +80,7 @@ The planned ViT normalization and size are specified by the [checkpoint's prepro
 
 The fold loaders offer ViT preprocessing through `model="vit"`. Like the DenseNet loaders, they convert images to three-channel grayscale, resize directly to 224 × 224, scale to `[0, 1]`, and use random horizontal flips and rotations only for training. ViT normalization is then applied once. Validation preprocessing is deterministic. The loaders use Torchvision transforms, not `ViTImageProcessor`; do not apply that processor's rescaling and normalization again to these tensors.
 
-A local check loaded one training and one validation batch from each saved fold with the ViT option. Separately, a small synthetic ViT exercised three-fold training and checkpoint reload without real data. The actual pretrained checkpoint, real-data ViT training, and Colab ViT execution have not yet been verified. Model-specific normalization is a difference between the experiments, so results cannot isolate architecture alone.
+Local and Colab checks loaded one training and one validation batch from each saved fold with the ViT option. Colab also passed synthetic ViT tests, a pretrained GPU forward pass, and one synthetic training step; see [WORKFLOW.md](WORKFLOW.md#phase-4--model-development). These checks did not train on real data. A full real-data ViT experiment has not yet been run, and the synthetic memory check does not guarantee that it will fit. Model-specific normalization is a difference between the experiments, so results cannot isolate architecture alone.
 
 ## 4. Transfer Learning and Fine-Tuning
 
@@ -227,6 +227,6 @@ The model architectures and pre-trained model sources have been identified. Dens
 
 The next steps are:
 
-- Verify the pretrained ViT checkpoint and run its cross-validation experiment on the saved folds.
+- Review ViT experiment settings and run cross-validation on the saved folds.
 - Compare both models and the baseline on the saved folds, documenting limitations.
 - Select and retrain an approach before evaluating the held-out test set.
