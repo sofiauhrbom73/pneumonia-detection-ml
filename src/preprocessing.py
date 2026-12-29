@@ -6,36 +6,50 @@ import torchvision.transforms as transforms
 
 
 CLASS_TO_INDEX = {"NORMAL": 0, "PNEUMONIA": 1}
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD = (0.229, 0.224, 0.225)
+VIT_MEAN = (0.5, 0.5, 0.5)
+VIT_STD = (0.5, 0.5, 0.5)
+
+
+def _build_transforms(
+    image_size: int,
+    training: bool,
+    mean: tuple[float, float, float],
+    std: tuple[float, float, float],
+):
+    augmentation = (
+        [
+            transforms.RandomHorizontalFlip(p=0.5),
+            transforms.RandomRotation(degrees=10),
+        ]
+        if training else []
+    )
+    return transforms.Compose(
+        [
+            transforms.Grayscale(num_output_channels=3),
+            transforms.Resize((image_size, image_size)),
+            *augmentation,
+            transforms.ToTensor(),
+            transforms.Normalize(mean=mean, std=std),
+        ]
+    )
 
 
 def get_train_transforms(image_size: int = 224):
-    return transforms.Compose(
-        [
-            transforms.Grayscale(num_output_channels=3),
-            transforms.Resize((image_size, image_size)),
-            transforms.RandomHorizontalFlip(p=0.5),
-            transforms.RandomRotation(degrees=10),
-            transforms.ToTensor(),
-            transforms.Normalize(
-                mean=[0.485, 0.456, 0.406],
-                std=[0.229, 0.224, 0.225],
-            ),
-        ]
-    )
+    return _build_transforms(image_size, True, IMAGENET_MEAN, IMAGENET_STD)
 
 
 def get_evaluation_transforms(image_size: int = 224):
-    return transforms.Compose(
-        [
-            transforms.Grayscale(num_output_channels=3),
-            transforms.Resize((image_size, image_size)),
-            transforms.ToTensor(),
-            transforms.Normalize(
-                mean=[0.485, 0.456, 0.406],
-                std=[0.229, 0.224, 0.225],
-            ),
-        ]
-    )
+    return _build_transforms(image_size, False, IMAGENET_MEAN, IMAGENET_STD)
+
+
+def get_vit_train_transforms(image_size: int = 224):
+    return _build_transforms(image_size, True, VIT_MEAN, VIT_STD)
+
+
+def get_vit_evaluation_transforms(image_size: int = 224):
+    return _build_transforms(image_size, False, VIT_MEAN, VIT_STD)
 
 
 class ChestXRayDataset(Dataset):

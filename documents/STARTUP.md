@@ -135,9 +135,24 @@ print(len(train_loader.dataset), len(validation_loader.dataset))
 
 Choose validation fold 1, 2, or 3. The other two folds form training; the held-out test images are excluded. The loader strictly checks the manifest paths and fold assignments, including the saved `group_id` relationships. It does not independently reconstruct or verify the external identifiers, so use the preserved mapped fold file, not the older filename-based file. All manifest paths, including test paths, must exist, although the loaders do not decode or return test images.
 
-The current training transform converts images to three-channel grayscale, resizes to 224 by 224, applies random horizontal flips and rotations, and normalizes with ImageNet statistics. Validation uses the same conversion, resize, and normalization without random augmentation. The loader's shuffle seed controls training order; set the random seeds separately, as above, for augmentation. These are existing preliminary transforms; check the chosen pretrained weights' input requirements before model comparison. Identical results across hardware and library versions are not guaranteed.
+By default, the training transform converts images to three-channel grayscale, resizes to 224 by 224, applies random horizontal flips and rotations, and normalizes with DenseNet's ImageNet statistics. Validation uses the same conversion, resize, and normalization without random augmentation. The loader's shuffle seed controls training order; set the random seeds separately, as above, for augmentation. Identical results across hardware and library versions are not guaranteed.
 
-This only prepares loaders. The separate cross-validation training workflow below uses them; `src/train.py` still uses the original single split.
+To prepare the same fold for ViT instead, add the `model="vit"` argument:
+
+```python
+train_loader, validation_loader = create_fold_loaders(
+    project_root=Path.cwd(),
+    fold_file=Path("data") / "cv_folds_mapped.csv",
+    validation_fold=1,
+    batch_size=16,
+    shuffle_seed=42,
+    model="vit",
+)
+```
+
+ViT loaders use the same grayscale conversion, resize, and training-only augmentation, but normalize with mean and standard deviation `[0.5, 0.5, 0.5]`. Pixels are already scaled and normalized; do not apply the Hugging Face image processor's rescaling and normalization a second time. Local batches from all three folds have been checked, but the ViT model and cross-validation training workflow are not implemented or validated yet.
+
+This only prepares loaders. The DenseNet cross-validation workflow below uses the default option; `src/train.py` still uses the original single split.
 
 A manual Colab check loaded one training and one validation batch from each saved fold; see [WORKFLOW.md](WORKFLOW.md) for the reported results. It did not train a model or evaluate test images.
 

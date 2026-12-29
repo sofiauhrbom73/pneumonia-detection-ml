@@ -9,6 +9,8 @@ from src.preprocessing import (
     CLASS_TO_INDEX,
     get_evaluation_transforms,
     get_train_transforms,
+    get_vit_evaluation_transforms,
+    get_vit_train_transforms,
 )
 
 
@@ -42,6 +44,17 @@ def test_image_transforms_output_tensor(transform):
 
     assert isinstance(tensor, torch.Tensor)
     assert tensor.shape == (3, 224, 224)
+
+
+def test_vit_transforms_scale_pixels_once():
+    from PIL import Image
+
+    black = Image.new("RGB", (16, 16), color=(0, 0, 0))
+    white = Image.new("RGB", (16, 16), color=(255, 255, 255))
+    train = get_vit_train_transforms()(black)
+    validation = get_vit_evaluation_transforms()
+    assert torch.equal(train, torch.full((3, 224, 224), -1.0))
+    assert torch.equal(validation(white), torch.full((3, 224, 224), 1.0))
 
 
 def test_class_mapping_contains_two_labels():

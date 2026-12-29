@@ -72,6 +72,40 @@ def test_training_shuffle_is_seeded(fold_data):
     assert list(first.sampler) == list(second.sampler)
 
 
+def test_vit_loaders_use_saved_folds_and_vit_normalization(fold_data):
+    train, validation = create_fold_loaders(
+        fold_data, "data/cv_folds_mapped.csv", 2, 2, model="vit"
+    )
+    train_paths = set(train.dataset.data["image_path"])
+    validation_paths = set(validation.dataset.data["image_path"])
+    assert validation_paths == {"data/fold2_NORMAL.png", "data/fold2_PNEUMONIA.png"}
+    assert not train_paths & validation_paths
+    assert "data/held_out.png" not in train_paths | validation_paths
+
+    images, labels = next(iter(validation))
+    expected = 2 * (80 / 255) - 1
+    assert images.shape == (2, 3, 224, 224)
+    assert torch.allclose(images, torch.full_like(images, expected))
+    assert set(labels.tolist()) == {0, 1}
+    assert torch.equal(validation.dataset[0][0], validation.dataset[0][0])
+
+
+def test_default_loaders_keep_densenet_normalization(fold_data):
+    _, validation = create_fold_loaders(fold_data, "data/cv_folds_mapped.csv", 2, 2)
+    images, _ = next(iter(validation))
+    expected = torch.tensor([
+        (80 / 255 - 0.485) / 0.229,
+        (80 / 255 - 0.456) / 0.224,
+        (80 / 255 - 0.406) / 0.225,
+    ])
+    assert torch.allclose(images[0, :, 0, 0], expected)
+
+
+def test_loaders_reject_unknown_preprocessing_model(fold_data):
+    with pytest.raises(ValueError, match="model"):
+        create_fold_loaders(fold_data, "data/cv_folds_mapped.csv", 1, 2, model="unknown")
+
+
 @pytest.mark.parametrize("fold,batch_size", [(0, 2), (4, 2), (True, 2), (1, 0), (1, True)])
 def test_loaders_reject_invalid_arguments(fold_data, fold, batch_size):
     with pytest.raises(ValueError):
