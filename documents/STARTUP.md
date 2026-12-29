@@ -168,6 +168,12 @@ Record the downloaded version/path and counts. Before training, preserve the exi
 
 One temporary Colab runtime has passed a separate manual image and saved-fold check; see [WORKFLOW.md](WORKFLOW.md) for the reported counts and limitations. The download notebook alone does not perform that verification. Runtime data and the uploaded fold file must be prepared and verified again after a reset.
 
+## Recreate the Colab DenseNet Setup
+
+Open [colab_densenet_cv.ipynb](../notebooks/colab_densenet_cv.ipynb) using the [Colab link](https://colab.research.google.com/github/sofiauhrbom73/pneumonia-detection-ml/blob/main/notebooks/colab_densenet_cv.ipynb). It preserves the saved fold file, downloads the pinned datasets, checks the images and fold groups, samples loaders, and provides GPU smoke checks. It pins the revision used for the first DenseNet experiment rather than automatically using current code.
+
+The real-data training cell is disabled until explicitly edited. Choose a new output directory; an existing checkout or dataset is never overwritten, and interrupted cross-validation cannot resume. Download the checkpoints and results before the runtime resets. This notebook does not train ViT or establish patient independence.
+
 ## DenseNet Cross-Validation
 
 The Phase 3 exit gate has been reviewed for the approved educational experiment; see [WORKFLOW.md](WORKFLOW.md#phase-3-exit-gate-pre-training-validation) for the residual limitations and completed first run. The following command is an example for Windows. Use a new output directory for each experiment:
