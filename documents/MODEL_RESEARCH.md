@@ -190,6 +190,8 @@ The first ViT run used `google/vit-base-patch16-224` at revision `3f49326eb07718
 
 Mean validation accuracy was 0.9565 and mean ROC-AUC was 0.9982. DenseNet's mean balanced accuracy was higher in these initial runs (0.9835 versus 0.9573), but the models use different pretrained weights and normalization, and only one run of each was performed. These results do not establish statistical significance or select a final model. The same unresolved patient and image overlap risks apply; the held-out test set was not evaluated. The saved checkpoints are fold models, not a final retrained model.
 
+The saved reports are also shown as [metric comparisons](../figures/cv_comparison_01/validation_metrics.png), [fold scores](../figures/cv_comparison_01/validation_folds.png), [loss histories](../figures/cv_comparison_01/validation_loss.png), and [balanced-accuracy histories](../figures/cv_comparison_01/validation_history.png). The same results are available as [Mermaid charts](../figures/cv_comparison_01/validation_mermaid.md). The [CSV](../figures/cv_comparison_01/validation_metrics.csv) contains per-fold values, means, and population standard deviations. These diagrams contain validation results only; loss panels have independent vertical scales. See [Startup](STARTUP.md#compare-validation-results) for regenerating them and producing validation confusion matrices and ROC curves.
+
 The following metrics will be considered:
 
 - Accuracy
