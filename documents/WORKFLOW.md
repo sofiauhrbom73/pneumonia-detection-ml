@@ -102,6 +102,14 @@ On 2026-12-29, the user reported a separate Colab check that downloaded and load
 
 On 2026-12-29, the complete local test suite passed at Git revision `46fe328ed5bfcc4c98c90d2778cb8e83e44c9e73` on Windows with Python 3.14.7 and pytest 9.2.0: 116 passed and 2 skipped in 39.30 seconds. The skips are placeholders for an HTTP API and a prediction client that do not yet exist. The suite includes the synthetic cross-validation smoke test; it did not train or evaluate a model on the real dataset.
 
+After the ViT preprocessing changes, the full local suite passed again on 2026-12-29 at Git revision `368c4c3b821163a6664b77e2a494b4c904890d1a`: 120 passed and the same 2 placeholders skipped in 34.57 seconds. This included the synthetic DenseNet smoke test, not real-data model training or evaluation.
+
+On 2026-12-29, the user selected a GPU Colab runtime and reported PyTorch 2.14.1+cu130, CUDA version 13.0, `CUDA available: True`, and a Tesla T4 GPU. This check reported device availability only; it did not run a GPU computation or verify that files from the previous temporary runtime were still present.
+
+In the replacement GPU runtime, the user reported that the uploaded saved fold file and version 2 mapping matched their expected checksums. The image and group check passed for 5,840 manifest images and 5,216 saved fold assignments; 66 test images remained without mapped identifiers. The saved folds were not changed. At Git revision `368c4c3b821163a6664b77e2a494b4c904890d1a`, one training and one validation batch of four images passed checks for each fold, with 3,477/1,739, 3,478/1,738, and 3,477/1,739 training/validation images respectively. The runtime reported Python 3.13.18, PyTorch 2.14.1+cu130, Torchvision 0.29.1+cu130, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, and Pillow 13.0.0.
+
+The user also reported a successful synthetic GPU forward pass with pretrained DenseNet121 weights and output shape `(1, 2)`, followed by a zero exit status for the synthetic cross-validation training, checkpoint, validation, and prediction test on the Tesla T4. The test uses random weights and synthetic images. These checks did not train on the real dataset or evaluate the test set.
+
 These checks do not prove byte-for-byte identity with the local files, verified patient separation, or the absence of near-duplicates. Sixty-six test images still lack mapped identifiers. The Phase 3 gate remains open; see [STARTUP.md](STARTUP.md) and `DATASET_ANALYSIS.md`.
 
 The project owner chose to continue preparing the educational experiment with these limitations disclosed, rather than claiming that leakage has been ruled out. The original test set and provisional folds remain unchanged; test results must not guide model or hyperparameter selection. This risk decision does not by itself complete the remaining pre-training checks.
