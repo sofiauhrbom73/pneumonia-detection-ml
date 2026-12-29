@@ -82,7 +82,7 @@ Tasks:
 
 Choose and document the number of folds, random seed, grouping approach, and fold assignments before comparing models. Use verified patient groups if available; investigate filename-derived groups and duplicate images as possible leakage risks. Where reliable grouping is not possible, document the limitation rather than claiming patient-level separation.
 
-Provisional grouped fold assignments can be created using the assessed external mapping as described in `STARTUP.md`. Fold-aware loaders and the DenseNet cross-validation workflow use one saved fold for validation and the other two for training. Do not overwrite the current manifest. Near-duplicate screens and the decision on residual risk are documented below; the remaining exit-gate checks are still required before full training.
+Provisional grouped fold assignments can be created using the assessed external mapping as described in `STARTUP.md`. Fold-aware loaders and the DenseNet cross-validation workflow use one saved fold for validation and the other two for training. Do not overwrite the current manifest. Near-duplicate screens, the decision on residual risk, and the final exit-gate review are documented below.
 
 The mapped fold generator combines the manifest's train and validation entries, uses three folds and seed 42, and keeps connected external identifiers, identical files, and identical decoded grayscale images together. It checks the mapping against local pixels, rejects known groups crossing into test and unmapped training images, writes `data/cv_folds_mapped.csv`, and refuses to overwrite an existing output. The original filename-based `data/cv_folds.csv` remains for historical comparison and has known mapped-identifier overlaps.
 
@@ -110,9 +110,9 @@ In the replacement GPU runtime, the user reported that the uploaded saved fold f
 
 The user also reported a successful synthetic GPU forward pass with pretrained DenseNet121 weights and output shape `(1, 2)`, followed by a zero exit status for the synthetic cross-validation training, checkpoint, validation, and prediction test on the Tesla T4. The test uses random weights and synthetic images. These checks did not train on the real dataset or evaluate the test set.
 
-These checks do not prove byte-for-byte identity with the local files, verified patient separation, or the absence of near-duplicates. Sixty-six test images still lack mapped identifiers. The Phase 3 gate remains open; see [STARTUP.md](STARTUP.md) and `DATASET_ANALYSIS.md`.
+These checks do not prove byte-for-byte identity with the local files, verified patient separation, or the absence of near-duplicates. Sixty-six test images still lack mapped identifiers; see [STARTUP.md](STARTUP.md) and `DATASET_ANALYSIS.md`.
 
-The project owner chose to continue preparing the educational experiment with these limitations disclosed, rather than claiming that leakage has been ruled out. The original test set and provisional folds remain unchanged; test results must not guide model or hyperparameter selection. This risk decision does not by itself complete the remaining pre-training checks.
+The project owner chose to continue preparing the educational experiment with these limitations disclosed, rather than claiming that leakage has been ruled out. The original test set and provisional folds remain unchanged; test results must not guide model or hyperparameter selection. The initial risk decision did not by itself complete the pre-training checks.
 
 **Deliverables:**
 - Preserved test-set definition and reproducible, documented training-fold assignments.
@@ -144,7 +144,11 @@ Do not begin full model training until these checks are complete and their resul
 | Tests and smoke checks | The local suite and synthetic Colab CPU and GPU checks are recorded above. The smoke tests are not real-data model results. |
 | Documentation | The README distinguishes implemented workflows from completed experiments; [Startup](STARTUP.md) separates cross-validation from older single-split commands and reserves test evaluation until after selection and retraining. |
 
-This review identifies the existing evidence; the gate remains open pending final review. Full training has not begun. Temporary Colab files can disappear on reset, and the cross-validation script cannot resume an interrupted run; preserve the saved folds and download completed checkpoints and results.
+On 2026-12-29, after reviewing this evidence and the remaining limitations, the project owner approved closing the Phase 3 gate for the educational experiment. This is not a finding of patient independence or leakage-free data. The original test set remains unchanged and must not guide model, threshold, or hyperparameter selection.
+
+The approved first experiment is DenseNet121 with ImageNet-1K V1 starting weights, all parameters trainable, three saved mapped folds, five epochs per fold, batch size 16, Adam with learning rate 0.0001, and seed 42. Each fold starts a new model and optimizer, and its final-epoch checkpoint is saved. The documented DenseNet preprocessing and balanced accuracy apply; the held-out test set is not evaluated. This configuration is an initial experiment, not evidence that these settings are optimal.
+
+Full training has not begun. Temporary Colab files can disappear on reset, and the cross-validation script cannot resume an interrupted run. Preserve the saved folds, download completed fold checkpoints when possible, and download `results.json` after all folds finish.
 
 **Remaining leakage limitation:** The original manifest's train/validation split had 270 shared filename-derived keys and 9 shared exact-file groups; the newer mapped folds group known identifier, exact-file, and grayscale-pixel matches. Visual candidates remain unconfirmed, external identifiers are not verified patient records, and 66 test images lack mapped identifiers. The documented risk decision does not prove patient separation. Preserve the test set and disclose these limitations when reporting results; see `DATASET_ANALYSIS.md`.
 
