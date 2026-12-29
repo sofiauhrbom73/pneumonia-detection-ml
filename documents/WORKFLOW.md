@@ -92,6 +92,8 @@ The fold-aware loaders reuse the existing 224-by-224 grayscale-to-three-channel 
 
 On 2026-12-29, the synthetic Colab smoke test passed (`1 passed` in 8.82 seconds) at Git revision `ba9033828b9daef663686f1ead54eeda0961496a`. The runtime reported Python 3.13.18, PyTorch 2.14.1+cpu, Torchvision 0.29.1+cpu, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, Pillow 13.0.0, pytest 9.2.0, and no CUDA device. This did not use the real dataset or pretrained weights and is not a model result. Colab's scikit-learn version differs from the version used to generate the saved folds; preserve those assignments rather than silently regenerating them.
 
+The [Colab data-download notebook](../notebooks/colab_data_download.ipynb) provides a separate temporary-storage preparation step. It has not yet been validated with the real dataset in Colab. Downloading and counting files does not establish image-content equivalence or complete the Phase 3 gate; see [STARTUP.md](STARTUP.md).
+
 **Deliverables:**
 - Preserved test-set definition and reproducible, documented training-fold assignments.
 - Prepared datasets and documented preprocessing workflow.

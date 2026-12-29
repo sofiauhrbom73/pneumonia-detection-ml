@@ -151,6 +151,12 @@ The test uses synthetic images, a randomly initialized DenseNet, reduced 64-by-6
 
 For Colab, open [colab_smoke_test.ipynb](../notebooks/colab_smoke_test.ipynb) using the [Colab link](https://colab.research.google.com/github/sofiauhrbom73/pneumonia-detection-ml/blob/main/notebooks/colab_smoke_test.ipynb) and run its cells in order. It finds or clones the public repository, checks the environment, and runs the same synthetic test. It does not mount Drive or upload the dataset. Record the displayed revision, package versions, device availability, and result; an existing checkout is not updated automatically. Colab runs code on Google's servers, so share only files you are permitted to use there.
 
+## Download the Dataset to Temporary Colab Storage
+
+Open [colab_data_download.ipynb](../notebooks/colab_data_download.ipynb) using the [Colab link](https://colab.research.google.com/github/sofiauhrbom73/pneumonia-detection-ml/blob/main/notebooks/colab_data_download.ipynb) and run its cells in order. It checks free space, downloads the public Kaggle dataset into temporary runtime storage, and reports candidate folder layouts and image counts. It does not mount Drive, transfer local files, prepare the saved folds, or start training. Download and extraction may require several gigabytes; all runtime files can disappear when the runtime is reset.
+
+Record the downloaded version/path and counts. Before training, preserve the existing mapped fold file, arrange the images under the project, and verify the image contents against the assessed mapping; matching names and counts are not enough. Complete the Phase 3 exit gate and keep the held-out test set unchanged. When training is eventually run, download all checkpoints and `results.json` before the runtime resets.
+
 ## DenseNet Cross-Validation
 
 Do not start full training until the Phase 3 exit gate is complete. Once ready, the following command is an example for Windows. Use a new output directory for each experiment:
