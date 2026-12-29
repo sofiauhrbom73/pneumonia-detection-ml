@@ -29,17 +29,9 @@ The notebook is intended for:
 
 ## Run Project Scripts
 
-The scripts in `src/` are planned components of the model workflow. They should be run from the repository root.
+The repository includes a DenseNet cross-validation workflow and older single-split training, test-evaluation, and prediction scripts. Run them from the repository root using the instructions below. Full training has not yet been performed, and ViT cross-validation is not implemented.
 
-Example commands:
-
-```bash
-python src/train.py
-python src/evaluate.py
-python src/predict.py --image path/to/image.jpeg --model path/to/model.pth
-```
-
-Update these commands if script arguments or workflow names change as implementation progresses.
+Complete the Phase 3 exit gate before full training. Do not evaluate the held-out test set until model and training settings have been selected without using test results and the selected approach has been retrained.
 
 ## Create a Data Visualization
 
@@ -89,7 +81,7 @@ python -m src.create_cv_folds --mapping "data\cxr_kaggle_patient_map.csv"
 
 On Colab or another Unix environment, use forward slashes in the file path. The command verifies the mapping file's SHA-256 checksum against the assessed version and checks local image pixels and metadata against it. It creates `data/cv_folds_mapped.csv` with three folds and seed 42, grouping connected mapped identifiers, identical files, and identical decoded grayscale pixels. It rejects unmapped training images, conflicting labels for identical images, and known groups crossing into test. Unmapped test images are counted and remain an unresolved limitation. The manifest, images, and original test set are unchanged; an existing output is never overwritten.
 
-Each row contains an image path, label, validation fold, and group identifier. Both the mapping and fold file are ignored by Git; preserve them and record the printed scikit-learn version to reproduce an experiment, including when transferring the project to Colab. These folds are provisional: external identifiers are not verified patient records, 66 test images lack mapped identifiers, and near-duplicate and other Phase 3 risks remain. The current training script does not use this file.
+Each row contains an image path, label, validation fold, and group identifier. Both the mapping and fold file are ignored by Git; preserve them and record the printed scikit-learn version to reproduce an experiment, including when transferring the project to Colab. These folds are provisional: external identifiers are not verified patient records, 66 test images lack mapped identifiers, and near-duplicate and other Phase 3 risks remain. The DenseNet cross-validation workflow uses this file; the older single-split `src/train.py` does not.
 
 The original `data/cv_folds.csv` and the command without `--mapping` are retained for historical comparison only: mapped identifiers cross those older folds. The audit and baseline default to the old file for compatibility, so specify the mapped file explicitly.
 
@@ -192,7 +184,7 @@ The current preprocessing resizes directly to 224 by 224 and uses ImageNet norma
 
 ## Train and Evaluate a Model
 
-The following commands describe the existing single-split implementation, not the cross-validation workflow. Do not start full training or final test evaluation until the Phase 3 exit gate is complete.
+The following commands describe the older single-split implementation, not the planned cross-validation comparison. Do not start full training until the Phase 3 exit gate is complete. Test evaluation must wait until the approach and settings are selected without consulting test results and the selected model has been retrained.
 
 Train a DenseNet121 classifier and save the best validation-loss checkpoint:
 
@@ -200,10 +192,10 @@ Train a DenseNet121 classifier and save the best validation-loss checkpoint:
 python src/train.py --epochs 5 --batch-size 16
 ```
 
-Evaluate the saved checkpoint on the test dataset:
+Only after model selection and retraining, evaluate the selected compatible checkpoint on the test dataset:
 
 ```bash
-python src/evaluate.py --model models/densenet121.pth
+python src/evaluate.py --model path/to/selected_retrained_model.pth
 ```
 
 Predict one chest X-ray image:
