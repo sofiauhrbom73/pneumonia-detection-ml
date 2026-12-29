@@ -102,4 +102,4 @@ Dataset acquisition and initial exploration have started, and a provisional cros
 
 The dataset is limited in size and represents a pediatric patient population. It may not generalize to other ages, populations, imaging devices, or clinical environments.
 
-The project may contain class imbalance, data leakage risks, false positives, false negatives, and sources of dataset bias. These topics must be investigated and documented.
+The classes are imbalanced, and patient overlap or near-duplicate images across folds or the test boundary cannot be ruled out. In particular, 66 test images lack matched identifiers in the external mapping. These limitations may affect measured performance; see [Dataset analysis](documents/DATASET_ANALYSIS.md). Results may also include false positives, false negatives, and dataset bias.
