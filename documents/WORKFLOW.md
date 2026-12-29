@@ -100,6 +100,8 @@ On 2026-12-29, a separate manual Colab loader check passed at Git revision `3d99
 
 On 2026-12-29, the user reported a separate Colab check that downloaded and loaded Torchvision's DenseNet121 ImageNet-1K V1 weights and produced a finite `(1, 2)` output from a synthetic input. CUDA was unavailable. The project's replacement two-class classifier was newly initialized; no training or real-image evaluation was performed. The runtime's Git revision was not reported for this check. The downloaded weights are cached in temporary runtime storage and are not a trained project checkpoint.
 
+On 2026-12-29, the complete local test suite passed at Git revision `46fe328ed5bfcc4c98c90d2778cb8e83e44c9e73` on Windows with Python 3.14.7 and pytest 9.2.0: 116 passed and 2 skipped in 39.30 seconds. The skips are placeholders for an HTTP API and a prediction client that do not yet exist. The suite includes the synthetic cross-validation smoke test; it did not train or evaluate a model on the real dataset.
+
 These checks do not prove byte-for-byte identity with the local files, verified patient separation, or the absence of near-duplicates. Sixty-six test images still lack mapped identifiers. The Phase 3 gate remains open; see [STARTUP.md](STARTUP.md) and `DATASET_ANALYSIS.md`.
 
 **Deliverables:**
