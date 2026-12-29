@@ -29,7 +29,7 @@ The notebook is intended for:
 
 ## Run Project Scripts
 
-The repository includes a DenseNet cross-validation workflow and older single-split training, test-evaluation, and prediction scripts. Run them from the repository root using the instructions below. Full training has not yet been performed, and ViT cross-validation is not implemented.
+The repository includes a DenseNet cross-validation workflow and older single-split training, test-evaluation, and prediction scripts. Run them from the repository root using the instructions below. One DenseNet cross-validation experiment has been completed; ViT cross-validation is not implemented.
 
 Complete the Phase 3 exit gate before full training. Do not evaluate the held-out test set until model and training settings have been selected without using test results and the selected approach has been retrained.
 
@@ -170,7 +170,7 @@ One temporary Colab runtime has passed a separate manual image and saved-fold ch
 
 ## DenseNet Cross-Validation
 
-The Phase 3 exit gate has been reviewed for the approved educational experiment; see [WORKFLOW.md](WORKFLOW.md#phase-3-exit-gate-pre-training-validation) for the residual limitations. Full training has not yet been run. The following command is an example for Windows. Use a new output directory for each experiment:
+The Phase 3 exit gate has been reviewed for the approved educational experiment; see [WORKFLOW.md](WORKFLOW.md#phase-3-exit-gate-pre-training-validation) for the residual limitations and completed first run. The following command is an example for Windows. Use a new output directory for each experiment:
 
 ```bash
 python -m src.train_cv --fold-file "data\cv_folds_mapped.csv" --output-dir "models\cv_run_01"
@@ -180,7 +180,7 @@ For Colab or another Unix environment, use forward slashes in paths. The default
 
 Each fold starts a new model and optimizer, trains on the other folds, and evaluates its validation fold. The final epoch is saved for each fold; validation scores are not used to select the best epoch. The program writes three checkpoints and `results.json` with per-epoch losses and metrics, per-fold results, their mean and population standard deviation, settings, preprocessing, package versions, and manifest and fold-file checksums. It does not recheck image contents against the mapping, so preserve the dataset used to generate the folds. An existing output directory is never overwritten. An interrupted or failed run may leave an incomplete directory; use a new directory when retrying.
 
-The current preprocessing resizes directly to 224 by 224 and uses ImageNet normalization; it does not use Torchvision's standard resize-and-center-crop inference preset. Document this difference when interpreting results. The ignored checkpoints, results, mapping, and fold file should be preserved outside Git. Test images are not evaluated by this command. A separate Colab check loaded the pretrained DenseNet weights with synthetic input; see [WORKFLOW.md](WORKFLOW.md). Full Colab cross-validation using real data and pretrained weights, a ViT cross-validation workflow, and final retraining are still outstanding.
+The current preprocessing resizes directly to 224 by 224 and uses ImageNet normalization; it does not use Torchvision's standard resize-and-center-crop inference preset. Document this difference when interpreting results. The ignored checkpoints, results, mapping, and fold file should be preserved outside Git. Test images are not evaluated by this command. One real-data DenseNet cross-validation run has been completed; see [WORKFLOW.md](WORKFLOW.md) and [MODEL_RESEARCH.md](MODEL_RESEARCH.md#initial-densenet-cross-validation). ViT cross-validation and final retraining are still outstanding.
 
 ## Train and Evaluate a Model
 

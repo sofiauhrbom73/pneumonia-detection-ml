@@ -148,7 +148,7 @@ On 2026-12-29, after reviewing this evidence and the remaining limitations, the 
 
 The approved first experiment is DenseNet121 with ImageNet-1K V1 starting weights, all parameters trainable, three saved mapped folds, five epochs per fold, batch size 16, Adam with learning rate 0.0001, and seed 42. Each fold starts a new model and optimizer, and its final-epoch checkpoint is saved. The documented DenseNet preprocessing and balanced accuracy apply; the held-out test set is not evaluated. This configuration is an initial experiment, not evidence that these settings are optimal.
 
-Full training has not begun. Temporary Colab files can disappear on reset, and the cross-validation script cannot resume an interrupted run. Preserve the saved folds, download completed fold checkpoints when possible, and download `results.json` after all folds finish.
+At the time of approval, full training had not begun. Temporary Colab files can disappear on reset, and the cross-validation script cannot resume an interrupted run. Preserve the saved folds, download completed fold checkpoints when possible, and download `results.json` after all folds finish.
 
 **Remaining leakage limitation:** The original manifest's train/validation split had 270 shared filename-derived keys and 9 shared exact-file groups; the newer mapped folds group known identifier, exact-file, and grayscale-pixel matches. Visual candidates remain unconfirmed, external identifiers are not verified patient records, and 66 test images lack mapped identifiers. The documented risk decision does not prove patient separation. Preserve the test set and disclose these limitations when reporting results; see `DATASET_ANALYSIS.md`.
 
@@ -172,7 +172,11 @@ Tasks:
 - Retrain the selected model on the available training data using the chosen settings and save its weights.
 - Document training configurations and decisions.
 
-Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. A provisional majority-class baseline has been evaluated on the mapped folds. DenseNet cross-validation is implemented but has not been run as a full experiment; ViT cross-validation remains to be implemented. The original training script still uses a single train/validation split.
+Both models and the baseline will use the same documented folds and metrics. Any model-specific preprocessing or training differences must be recorded. A provisional majority-class baseline and an initial DenseNet cross-validation experiment have been evaluated on the mapped folds; ViT cross-validation remains to be implemented. The original training script still uses a single train/validation split.
+
+On 2026-12-29, the approved DenseNet experiment completed in Colab on a Tesla T4 at Git revision `368c4c3b821163a6664b77e2a494b4c904890d1a`. The report records CUDA, ImageNet-1K V1 starting weights, five epochs per fold, batch size 16, Adam with learning rate 0.0001, and seed 42. The saved fold and manifest checksums matched the verified files. The three final-epoch checkpoints and `results.json` were downloaded and their project copies matched the downloads. Checkpoint metadata and nonempty model state were checked locally. The elapsed time was not recorded by the training script.
+
+The mean validation balanced accuracy was 0.9835, with a population standard deviation of 0.0070 across three folds. These are preliminary cross-validation results, not test results; possible leakage and unverified patient independence remain important limitations. See [MODEL_RESEARCH.md](MODEL_RESEARCH.md#initial-densenet-cross-validation) for the per-fold results. No held-out test evaluation or final-model retraining was performed.
 
 The local development environment will be used for data exploration, implementation, and testing. Google Colab may be used for computationally intensive model training, depending on available hardware and resources.
 

@@ -142,7 +142,7 @@ Google Colab availability and GPU resources depend on the account and current se
 
 Both models and a majority-class baseline will be compared on the same cross-validation folds from the training data. Balanced accuracy is the primary selection metric, and per-fold results and their variation will be reported. The original test set will remain untouched until the approach and settings have been selected.
 
-Provisional grouped fold assignments, the baseline, and a DenseNet cross-validation workflow are implemented. The new workflow defaults to Torchvision's ImageNet-1K V1 weights and evaluates the final epoch for each fold; the original single-split script still initializes with `weights=None`. Synthetic smoke tests have run locally and, as reported by the user, in Colab using random weights. ViT cross-validation and full experiments remain outstanding.
+Provisional grouped fold assignments, the baseline, and a DenseNet cross-validation workflow are implemented. One DenseNet cross-validation experiment has been completed using Torchvision's ImageNet-1K V1 weights and the final epoch for each fold; the original single-split script still initializes with `weights=None`. ViT cross-validation, final retraining, and held-out test evaluation remain outstanding.
 
 ### Provisional baseline result
 
@@ -161,6 +161,20 @@ The majority-class baseline chooses the most frequent label from each fold's tra
 These are preliminary validation results, not test results. The command reports each fold and the population standard deviation across folds. High pneumonia recall and accuracy here are misleading on their own: the baseline predicts no NORMAL images. Balanced accuracy averages recall for both classes. Near-duplicate and patient-overlap risks remain unresolved.
 
 An external identifier mapping subsequently indicated groups spanning the original provisional folds. The baseline was re-run on separately generated mapped-identifier folds and produced the same rounded metrics above. The identifiers remain externally derived and 66 test images are unmapped; these are not final model-comparison results. See `DATASET_ANALYSIS.md`.
+
+### Initial DenseNet cross-validation
+
+The first DenseNet121 run used the same saved mapped folds and evaluated the final epoch of each fold. It used ImageNet-1K V1 starting weights, five epochs per fold, batch size 16, Adam at learning rate 0.0001, and seed 42. Training ran in Colab on a Tesla T4 at Git revision `368c4c3b821163a6664b77e2a494b4c904890d1a`; the recorded Python, PyTorch, Torchvision, NumPy, and scikit-learn versions are in the local `results.json`.
+
+| Validation fold | Balanced accuracy | PNEUMONIA recall | NORMAL recall |
+|---|---:|---:|---:|
+| 1 | 0.9875 | 0.9884 | 0.9866 |
+| 2 | 0.9894 | 0.9899 | 0.9888 |
+| 3 | 0.9738 | 0.9923 | 0.9553 |
+| Mean | 0.9835 | 0.9902 | 0.9769 |
+| Population standard deviation | 0.0070 | 0.0016 | 0.0153 |
+
+Mean validation accuracy was 0.9868 and mean ROC-AUC was 0.9993. These high scores are preliminary and may be inflated by unresolved image or patient overlap. The external identifiers are not independently verified patient records, 66 test images lack mapped identifiers, and visual screens do not establish independence. No held-out test images were evaluated and no final model was selected or retrained. The three saved checkpoints are fold models, not a final model. See [Dataset analysis](DATASET_ANALYSIS.md) for the limitations.
 
 The following metrics will be considered:
 
@@ -209,14 +223,10 @@ The following information will be documented for each trained model:
 
 ## 9. Current Status
 
-The model architectures and pre-trained model sources have been identified.
-
-No model weights have been downloaded specifically for this project, and no fine-tuning has been performed yet.
+The model architectures and pre-trained model sources have been identified. DenseNet cross-validation has been run once, and its three fold checkpoints are stored locally outside Git.
 
 The next steps are:
 
-- Finalize the dataset selection.
-- Prepare the image preprocessing pipeline.
-- Implement the model loading procedures.
-- Test both architectures.
-- Plan GPU-based training using Google Colab if needed.
+- Implement and test the ViT cross-validation workflow.
+- Compare both models and the baseline on the saved folds, documenting limitations.
+- Select and retrain an approach before evaluating the held-out test set.
