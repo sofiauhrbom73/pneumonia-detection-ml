@@ -204,6 +204,26 @@ The workflow uses the ViT preprocessing described above, not the Hugging Face im
 
 The reusable [ViT Colab notebook](../notebooks/colab_vit_cv.ipynb) ([open in Colab after merge](https://colab.research.google.com/github/sofiauhrbom73/pneumonia-detection-ml/blob/main/notebooks/colab_vit_cv.ipynb)) pins the revision used for the first ViT experiment and includes setup, verification, synthetic checks, optional training, and output hashes. Training is disabled until explicitly enabled; use a new output directory and download results before a runtime reset. The older DenseNet notebook cannot run ViT. See [MODEL_RESEARCH.md](MODEL_RESEARCH.md#initial-vit-cross-validation) for the initial ViT results.
 
+## Compare Validation Results
+
+The saved reports can produce a CSV of per-fold scores, means and population standard deviations, along with metric, fold, loss, and epoch-history diagrams in PNG and Mermaid Markdown. The Mermaid charts use `xychart-beta` and require a compatible renderer; use the PNGs if it is unsupported. No model or image is loaded for this report-only command:
+
+```bash
+python -m src.compare_cv --densenet-dir "models\cv_run_01" --vit-dir "models\vit_cv_run_01" --output-dir "figures\cv_comparison_02"
+```
+
+Choose a new output directory; existing directories are not overwritten. The CSV retains full precision. Loss plots use independent vertical scales. These are preliminary validation results from one run per model, not test results; see [MODEL_RESEARCH.md](MODEL_RESEARCH.md#initial-vit-cross-validation) for limitations.
+
+To additionally create per-fold and pooled confusion matrices and pooled out-of-fold ROC curves, add `--validation-inference`, `--project-root`, and `--fold-file`. This reloads the three trusted checkpoints for each model and reads only their assigned validation images, not test images. It verifies the fold and manifest hashes, selected epochs, validation counts, and reproduced metrics against the reports. Different software or hardware may result in a metric mismatch; stop and investigate rather than treating a failed run as verified. Never load untrusted checkpoints. A pooled curve combines predictions from three distinct fold models; its AUC is not the mean of the three fold AUCs.
+
+For example, from a Colab checkout containing `src.compare_cv`, if the original temporary directories still exist:
+
+```bash
+python -u -m src.compare_cv --densenet-dir /content/pneumonia-detection-ml/models/cv_run_01 --vit-dir /content/vit_cv_run_01 --project-root /content/pneumonia-vit --fold-file /content/cv_folds_mapped.csv --output-dir /content/cv_comparison_01 --validation-inference --device cuda
+```
+
+First verify the checkpoint and report hashes against the saved original copies and confirm the runtime, checkout, data, and GPU are still available. A reset removes temporary Colab files. Download generated outputs before resetting the runtime. If a run fails, its output directory may be incomplete; use a new directory when retrying.
+
 ## Train and Evaluate a Model
 
 The following commands describe the older single-split implementation, not the planned cross-validation comparison. Do not start full training until the Phase 3 exit gate is complete. Test evaluation must wait until the approach and settings are selected without consulting test results and the selected model has been retrained.
