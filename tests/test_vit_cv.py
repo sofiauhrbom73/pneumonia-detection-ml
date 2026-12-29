@@ -99,7 +99,9 @@ def test_unknown_model_is_rejected_before_output_is_created(synthetic_cv_data):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("weights", ["random", "imagenet"])
-def test_synthetic_vit_cross_validation_and_checkpoint_reload(synthetic_cv_data, monkeypatch, weights):
+def test_synthetic_vit_cross_validation_and_checkpoint_reload(
+    synthetic_cv_data, monkeypatch, weights, capsys
+):
     requested_weights = []
 
     def create_model(pretrained):
@@ -118,6 +120,7 @@ def test_synthetic_vit_cross_validation_and_checkpoint_reload(synthetic_cv_data,
         report = train_cv.run_cross_validation(
             synthetic_cv_data, "data/cv_folds_mapped.csv", output,
             epochs=1, batch_size=2, weights=weights, model="vit",
+            show_progress=weights == "random",
         )
         device = torch.device(report["device"])
         restored, checkpoint = load_vit_checkpoint(output / "fold_1.pth", device)
@@ -144,3 +147,5 @@ def test_synthetic_vit_cross_validation_and_checkpoint_reload(synthetic_cv_data,
     assert metrics == pytest.approx(report["folds"][0]["metrics"])
     assert logits.shape == (2, 2)
     assert torch.isfinite(logits).all()
+    if weights == "random":
+        assert "3/3, epoch 1/1, validation: 9/9 batches" in capsys.readouterr().out
