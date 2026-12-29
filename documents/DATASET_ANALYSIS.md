@@ -10,7 +10,9 @@ This document records the initial exploration and verification of the Chest X-Ra
 - **Image format:** JPEG
 - **Task:** Binary image classification
 
-The dataset is used for educational and machine learning research purposes. The original images are not stored in the GitHub repository.
+The dataset is used for an educational assignment to learn Python and AI, not for medical research. The original images are not stored in the GitHub repository.
+
+The Kaggle description lists CC BY 4.0 and credits the original dataset and publication. Source attribution and important version-specific usage caveats are recorded in [data/README.md](../data/README.md#source-and-attribution).
 
 ## 2. Dataset Directory Structure
 

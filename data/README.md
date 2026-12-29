@@ -1,6 +1,14 @@
 # Dataset
 
-This directory stores the local Chest X-Ray Images (Pneumonia) dataset and its manifest.
+This directory stores the local Chest X-Ray Images (Pneumonia) dataset and its manifest for an educational Python and AI assignment, not medical research.
+
+## Source and attribution
+
+The [Kaggle dataset](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) is provided by Paul Mooney and credits the [original Mendeley dataset, version 2](https://data.mendeley.com/datasets/rscbjbr9sj/2), by Daniel Kermany, Kang Zhang, and Michael Goldbaum. The Kaggle description lists the images under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and cites Kermany et al., *Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning*, Cell (2018), [doi:10.1016/j.cell.2018.02.010](https://doi.org/10.1016/j.cell.2018.02.010).
+
+This project creates its own manifest and cross-validation assignments and applies preprocessing during loading; it does not redistribute the images. CC BY 4.0 requires appropriate credit, a license link, and an indication of changes when sharing licensed material. Other rights, including privacy rights, may also apply.
+
+The [Mendeley version 3 description](https://data.mendeley.com/datasets/rscbjbr9sj/3), referenced by the separate external identifier mapping, describes its image repository as research-only. The Kaggle page points to version 2, so do not assume the statements apply identically to every copy or version. Check applicable source terms, privacy, and permissions before redistributing images or publishing a demo.
 
 ## Dataset layout
 
