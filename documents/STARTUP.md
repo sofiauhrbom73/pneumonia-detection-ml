@@ -157,6 +157,8 @@ Open [colab_data_download.ipynb](../notebooks/colab_data_download.ipynb) using t
 
 Record the downloaded version/path and counts. Before training, preserve the existing mapped fold file, arrange the images under the project, and verify the image contents against the assessed mapping; matching names and counts are not enough. Complete the Phase 3 exit gate and keep the held-out test set unchanged. When training is eventually run, download all checkpoints and `results.json` before the runtime resets.
 
+One temporary Colab runtime has passed a separate manual image and saved-fold check; see [WORKFLOW.md](WORKFLOW.md) for the reported counts and limitations. The download notebook alone does not perform that verification. Runtime data and the uploaded fold file must be prepared and verified again after a reset.
+
 ## DenseNet Cross-Validation
 
 Do not start full training until the Phase 3 exit gate is complete. Once ready, the following command is an example for Windows. Use a new output directory for each experiment:
