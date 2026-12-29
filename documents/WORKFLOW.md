@@ -92,7 +92,11 @@ The fold-aware loaders reuse the existing 224-by-224 grayscale-to-three-channel 
 
 On 2026-12-29, the synthetic Colab smoke test passed (`1 passed` in 8.82 seconds) at Git revision `ba9033828b9daef663686f1ead54eeda0961496a`. The runtime reported Python 3.13.18, PyTorch 2.14.1+cpu, Torchvision 0.29.1+cpu, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, Pillow 13.0.0, pytest 9.2.0, and no CUDA device. This did not use the real dataset or pretrained weights and is not a model result. Colab's scikit-learn version differs from the version used to generate the saved folds; preserve those assignments rather than silently regenerating them.
 
-The [Colab data-download notebook](../notebooks/colab_data_download.ipynb) provides a separate temporary-storage preparation step. It has not yet been validated with the real dataset in Colab. Downloading and counting files does not establish image-content equivalence or complete the Phase 3 gate; see [STARTUP.md](STARTUP.md).
+On 2026-12-29, the [Colab data-download notebook](../notebooks/colab_data_download.ipynb) downloaded Kaggle dataset version 2 to temporary runtime storage using kagglehub 1.0.3. The selected image folder contained 5,216 training, 16 original validation, and 624 test images. The original 16 validation images are not in the project manifest. Additional folder candidates included a `__MACOSX` directory and a nested folder; these were not used.
+
+The user then reported passing separate manual Colab checks against the assessed version 2 mapping: all 5,840 manifest images matched its decoded-grayscale pixel digests and dimensions, and all 5,216 preserved fold assignments matched the reconstructed groups without a group crossing folds. The mapping and uploaded fold file matched their expected SHA-256 checksums. The existing verifier computed a temporary fold proposal in memory; its fold numbers were discarded and the saved assignments were not changed. The Git revision and package versions for this data check were not recorded. No model was trained and the original test split was not changed.
+
+These checks do not prove byte-for-byte identity with the local files, verified patient separation, or the absence of near-duplicates. Sixty-six test images still lack mapped identifiers. The Phase 3 gate remains open; see [STARTUP.md](STARTUP.md) and `DATASET_ANALYSIS.md`.
 
 **Deliverables:**
 - Preserved test-set definition and reproducible, documented training-fold assignments.
