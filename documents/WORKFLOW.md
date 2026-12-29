@@ -74,7 +74,7 @@ Tasks:
 - Preserve the original test dataset for final evaluation.
 - Apply appropriate image transformations.
 - Prepare data loaders for training, validation, and testing.
-- Ensure consistent preprocessing across both models.
+- Document shared preprocessing and model-specific differences.
 - Check for potential data leakage.
 - Document preprocessing decisions.
 
@@ -88,7 +88,7 @@ The mapped fold generator combines the manifest's train and validation entries, 
 
 An external identifier mapping associated 737 groups with images in multiple original provisional folds. The newly generated mapped folds have no mapped identifier groups crossing folds, and the baseline has been re-run on them. Local pixel checks matched the mapping, but its identifiers have not been independently verified against patient records, and 66 test images were unmatched. A visual screen found candidate fold-image pairs for 40 of those images; a separate correlation screen compared all 66 with every fold image. Neither method establishes or rules out duplicates or patient overlap. Keep the original test set unchanged. See `DATASET_ANALYSIS.md` for the results and limitations.
 
-The fold-aware loaders reuse the existing 224-by-224 grayscale-to-three-channel transforms and ImageNet normalization; random flips and rotations are applied only in training. Validation preprocessing is deterministic. Direct resizing differs from the pretrained weights' standard resize-and-center-crop inference preset, and ViT requirements remain to be checked. A synthetic training/checkpoint/prediction smoke test passed locally and in Colab; it uses reduced image size and random weights. It has not validated the pretrained-weight download.
+The fold-aware loaders reuse the existing 224-by-224 grayscale-to-three-channel transforms and ImageNet normalization; random flips and rotations are applied only in training. Validation preprocessing is deterministic. Direct resizing differs from the pretrained weights' standard resize-and-center-crop inference preset. The planned ViT checkpoint uses different normalization; the decision to use model-specific normalization and the remaining implementation checks are documented in [MODEL_RESEARCH.md](MODEL_RESEARCH.md#preprocessing-comparison). A synthetic training/checkpoint/prediction smoke test passed locally and in Colab; it uses reduced image size and random weights. It did not validate the pretrained-weight download.
 
 On 2026-12-29, the synthetic Colab smoke test passed (`1 passed` in 8.82 seconds) at Git revision `ba9033828b9daef663686f1ead54eeda0961496a`. The runtime reported Python 3.13.18, PyTorch 2.14.1+cpu, Torchvision 0.29.1+cpu, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, Pillow 13.0.0, pytest 9.2.0, and no CUDA device. This did not use the real dataset or pretrained weights and is not a model result. Colab's scikit-learn version differs from the version used to generate the saved folds; preserve those assignments rather than silently regenerating them.
 
