@@ -80,7 +80,7 @@ The planned ViT normalization and size are specified by the [checkpoint's prepro
 
 The fold loaders offer ViT preprocessing through `model="vit"`. Like the DenseNet loaders, they convert images to three-channel grayscale, resize directly to 224 × 224, scale to `[0, 1]`, and use random horizontal flips and rotations only for training. ViT normalization is then applied once. Validation preprocessing is deterministic. The loaders use Torchvision transforms, not `ViTImageProcessor`; do not apply that processor's rescaling and normalization again to these tensors.
 
-A local check loaded one training and one validation batch from each saved fold with the ViT option. It did not train or run a ViT model or evaluate test images. The ViT model and cross-validation training workflow are **not implemented yet**, and these inputs have not been checked with that model or in Colab. Model-specific normalization is a difference between the experiments, so results cannot isolate architecture alone.
+A local check loaded one training and one validation batch from each saved fold with the ViT option. Separately, a small synthetic ViT exercised three-fold training and checkpoint reload without real data. The actual pretrained checkpoint, real-data ViT training, and Colab ViT execution have not yet been verified. Model-specific normalization is a difference between the experiments, so results cannot isolate architecture alone.
 
 ## 4. Transfer Learning and Fine-Tuning
 
@@ -142,7 +142,7 @@ Google Colab availability and GPU resources depend on the account and current se
 
 Both models and a majority-class baseline will be compared on the same cross-validation folds from the training data. Balanced accuracy is the primary selection metric, and per-fold results and their variation will be reported. The original test set will remain untouched until the approach and settings have been selected.
 
-Provisional grouped fold assignments, the baseline, and a DenseNet cross-validation workflow are implemented. One DenseNet cross-validation experiment has been completed using Torchvision's ImageNet-1K V1 weights and the final epoch for each fold; the original single-split script still initializes with `weights=None`. ViT cross-validation, final retraining, and held-out test evaluation remain outstanding.
+Provisional grouped fold assignments, the baseline, and DenseNet and ViT cross-validation workflows are implemented. One DenseNet cross-validation experiment has been completed using Torchvision's ImageNet-1K V1 weights and the final epoch for each fold; the original single-split script still initializes with `weights=None`. Real-data ViT cross-validation, final retraining, and held-out test evaluation remain outstanding.
 
 ### Provisional baseline result
 
@@ -227,6 +227,6 @@ The model architectures and pre-trained model sources have been identified. Dens
 
 The next steps are:
 
-- Implement and test the ViT cross-validation workflow.
+- Verify the pretrained ViT checkpoint and run its cross-validation experiment on the saved folds.
 - Compare both models and the baseline on the saved folds, documenting limitations.
 - Select and retrain an approach before evaluating the held-out test set.

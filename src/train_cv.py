@@ -5,6 +5,7 @@ import json
 import math
 import platform
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,13 @@ from .fold_data import create_fold_loaders
 from .metrics import calculate_metrics
 from .models import create_densenet121, save_checkpoint
 from .train import set_seed, train_epoch
+from .vit_model import (
+    VIT_CHECKPOINT,
+    VIT_REVISION,
+    ViTClassifier,
+    create_vit_classifier,
+    save_vit_checkpoint,
+)
 
 
 METRIC_NAMES = (
@@ -81,6 +89,7 @@ def run_cross_validation(
     learning_rate: float = 0.0001,
     seed: int = 42,
     weights: str = "imagenet",
+    model: str = "densenet",
 ):
     if type(epochs) is not int or epochs < 1:
         raise ValueError("Epoch count must be a positive integer")
@@ -92,6 +101,8 @@ def run_cross_validation(
         raise ValueError("Seed must be an integer from 0 to 2**32 - 1")
     if weights not in {"imagenet", "random"}:
         raise ValueError("Weights must be 'imagenet' or 'random'")
+    if model not in {"densenet", "vit"}:
+        raise ValueError("Model must be 'densenet' or 'vit'")
 
     root = Path(project_root).resolve()
     fold_path = (root / fold_file).resolve()
@@ -101,7 +112,10 @@ def run_cross_validation(
     fold_hash = file_sha256(fold_path)
     manifest_hash = file_sha256(manifest_path)
     loaders = [
-        create_fold_loaders(root, fold_path, fold, batch_size, shuffle_seed=seed)
+        create_fold_loaders(
+            root, fold_path, fold, batch_size, shuffle_seed=seed,
+            **({"model": "vit"} if model == "vit" else {}),
+        )
         for fold in range(1, FOLD_COUNT + 1)
     ]
     if file_sha256(fold_path) != fold_hash or file_sha256(manifest_path) != manifest_hash:
@@ -115,17 +129,20 @@ def run_cross_validation(
         if file_sha256(fold_path) != fold_hash or file_sha256(manifest_path) != manifest_hash:
             raise ValueError("Manifest or fold file changed during cross-validation")
         set_seed(seed)
-        model = create_densenet121(pretrained=weights == "imagenet").to(device)
-        optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+        fold_model = (
+            create_vit_classifier(pretrained=weights == "imagenet")
+            if model == "vit" else create_densenet121(pretrained=weights == "imagenet")
+        ).to(device)
+        optimizer = torch.optim.Adam(fold_model.parameters(), lr=learning_rate)
         criterion = nn.CrossEntropyLoss()
         checkpoint_path = output / f"fold_{fold}.pth"
         history = []
 
         for epoch in range(1, epochs + 1):
-            training_loss = train_epoch(model, train_loader, criterion, optimizer, device)
+            training_loss = train_epoch(fold_model, train_loader, criterion, optimizer, device)
             if not math.isfinite(training_loss):
                 raise ValueError(f"Fold {fold} produced non-finite training loss")
-            validation_loss, metrics = evaluate_fold(model, validation_loader, criterion, device)
+            validation_loss, metrics = evaluate_fold(fold_model, validation_loader, criterion, device)
             score = metrics["balanced_accuracy"]
             print(
                 f"Fold {fold}, epoch {epoch}/{epochs}: train loss {training_loss:.4f}, "
@@ -139,7 +156,12 @@ def run_cross_validation(
                     "metrics": metrics,
                 }
             )
-        save_checkpoint(model, checkpoint_path, epoch, validation_loss)
+        if model == "vit":
+            if not isinstance(fold_model, ViTClassifier):
+                raise TypeError("ViT model factory returned an incompatible model")
+            save_vit_checkpoint(fold_model, checkpoint_path, epoch, validation_loss)
+        else:
+            save_checkpoint(fold_model, checkpoint_path, epoch, validation_loss)
         results.append(
             {
                 "fold": fold,
@@ -163,8 +185,11 @@ def run_cross_validation(
         for name in METRIC_NAMES
     }
     report = {
-        "model": "DenseNet121",
-        "pretrained_weights": "DenseNet121_Weights.IMAGENET1K_V1" if weights == "imagenet" else None,
+        "model": "ViT" if model == "vit" else "DenseNet121",
+        "pretrained_weights": (
+            (VIT_CHECKPOINT if model == "vit" else "DenseNet121_Weights.IMAGENET1K_V1")
+            if weights == "imagenet" else None
+        ),
         "fold_file": str(fold_path),
         "fold_file_sha256": fold_hash,
         "manifest_sha256": manifest_hash,
@@ -190,6 +215,9 @@ def run_cross_validation(
         "folds": results,
         "summary": summary,
     }
+    if model == "vit":
+        report["pretrained_revision"] = VIT_REVISION if weights == "imagenet" else None
+        report["versions"]["transformers"] = version("transformers")
     with (output / "results.json").open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
         file.write("\n")
@@ -200,20 +228,22 @@ def run_cross_validation(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train DenseNet121 on three saved CV folds.")
+    parser = argparse.ArgumentParser(description="Train a model on three saved CV folds.")
     parser.add_argument("--fold-file", required=True, help="Path to the saved mapped fold CSV.")
     parser.add_argument("--output-dir", required=True, help="New directory for checkpoints and results.")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--learning-rate", type=float, default=0.0001)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--model", choices=("densenet", "vit"), default="densenet")
     parser.add_argument(
         "--weights", choices=("imagenet", "random"), default="imagenet",
         help="Starting weights for each fold (default: imagenet).",
     )
     arguments = parser.parse_args()
     try:
-        print(f"DenseNet121 starting weights: {arguments.weights}. The test set is not evaluated.")
+        name = "ViT" if arguments.model == "vit" else "DenseNet121"
+        print(f"{name} starting weights: {arguments.weights}. The test set is not evaluated.")
         run_cross_validation(
             Path(__file__).resolve().parents[1],
             arguments.fold_file,
@@ -223,6 +253,7 @@ def main():
             arguments.learning_rate,
             arguments.seed,
             arguments.weights,
+            arguments.model,
         )
     except (OSError, ValueError, RuntimeError, csv.Error) as error:
         print(f"Cross-validation error: {error}", file=sys.stderr)

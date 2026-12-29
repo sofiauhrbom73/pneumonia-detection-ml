@@ -29,7 +29,7 @@ The notebook is intended for:
 
 ## Run Project Scripts
 
-The repository includes a DenseNet cross-validation workflow and older single-split training, test-evaluation, and prediction scripts. Run them from the repository root using the instructions below. One DenseNet cross-validation experiment has been completed; ViT cross-validation is not implemented.
+The repository includes DenseNet and ViT cross-validation workflows and older single-split training, test-evaluation, and prediction scripts. Run them from the repository root using the instructions below. One DenseNet cross-validation experiment has been completed; ViT has only been checked with synthetic data.
 
 Complete the Phase 3 exit gate before full training. Do not evaluate the held-out test set until model and training settings have been selected without using test results and the selected approach has been retrained.
 
@@ -142,9 +142,9 @@ train_loader, validation_loader = create_fold_loaders(
 )
 ```
 
-ViT loaders use the same grayscale conversion, resize, and training-only augmentation, but normalize with mean and standard deviation `[0.5, 0.5, 0.5]`. Pixels are already scaled and normalized; do not apply the Hugging Face image processor's rescaling and normalization a second time. Local batches from all three folds have been checked, but the ViT model and cross-validation training workflow are not implemented or validated yet.
+ViT loaders use the same grayscale conversion, resize, and training-only augmentation, but normalize with mean and standard deviation `[0.5, 0.5, 0.5]`. Pixels are already scaled and normalized; do not apply the Hugging Face image processor's rescaling and normalization a second time. Local batches from all three folds and a tiny synthetic ViT cross-validation workflow have been checked; pretrained ViT weights and real-data ViT training have not yet been verified.
 
-This only prepares loaders. The DenseNet cross-validation workflow below uses the default option; `src/train.py` still uses the original single split.
+This only prepares loaders. The cross-validation workflow selects the appropriate option for each model; `src/train.py` still uses the original single split.
 
 A manual Colab check loaded one training and one validation batch from each saved fold; see [WORKFLOW.md](WORKFLOW.md) for the reported results. It did not train a model or evaluate test images.
 
@@ -186,7 +186,21 @@ For Colab or another Unix environment, use forward slashes in paths. The default
 
 Each fold starts a new model and optimizer, trains on the other folds, and evaluates its validation fold. The final epoch is saved for each fold; validation scores are not used to select the best epoch. The program writes three checkpoints and `results.json` with per-epoch losses and metrics, per-fold results, their mean and population standard deviation, settings, preprocessing, package versions, and manifest and fold-file checksums. It does not recheck image contents against the mapping, so preserve the dataset used to generate the folds. An existing output directory is never overwritten. An interrupted or failed run may leave an incomplete directory; use a new directory when retrying.
 
-The current preprocessing resizes directly to 224 by 224 and uses ImageNet normalization; it does not use Torchvision's standard resize-and-center-crop inference preset. Document this difference when interpreting results. The ignored checkpoints, results, mapping, and fold file should be preserved outside Git. Test images are not evaluated by this command. One real-data DenseNet cross-validation run has been completed; see [WORKFLOW.md](WORKFLOW.md) and [MODEL_RESEARCH.md](MODEL_RESEARCH.md#initial-densenet-cross-validation). ViT cross-validation and final retraining are still outstanding.
+The current preprocessing resizes directly to 224 by 224 and uses ImageNet normalization; it does not use Torchvision's standard resize-and-center-crop inference preset. Document this difference when interpreting results. The ignored checkpoints, results, mapping, and fold file should be preserved outside Git. Test images are not evaluated by this command. One real-data DenseNet cross-validation run has been completed; see [WORKFLOW.md](WORKFLOW.md) and [MODEL_RESEARCH.md](MODEL_RESEARCH.md#initial-densenet-cross-validation). Real-data ViT cross-validation and final retraining are still outstanding.
+
+## ViT Cross-Validation
+
+The same workflow can use the ViT option and the saved mapped folds. After verifying the dataset and reviewing experiment settings, an example for Windows is:
+
+```bash
+python -m src.train_cv --model vit --fold-file "data\cv_folds_mapped.csv" --output-dir "models\vit_cv_run_01"
+```
+
+For Colab, use forward slashes. The default loads `google/vit-base-patch16-224` at revision `3f49326eb077187dfe1c2a2bb15fbd74e6ab91e3`, replaces its ImageNet classifier with a new two-class head, and trains all parameters. The first run may download approximately 346 MB of pretrained weights. The default epochs, batch size, learning rate, seed, optimizer, final-epoch checkpoint selection, and metrics match the DenseNet workflow; GPU memory requirements and appropriate settings may differ. The report also records the pretrained revision and Transformers version.
+
+The workflow uses the ViT preprocessing described above, not the Hugging Face image processor on already-normalized tensors. ViT checkpoints include their model configuration and can be loaded without another pretrained download using `src.vit_model.load_vit_checkpoint`. They are not compatible with the older DenseNet-only `src/predict.py` and `src/evaluate.py`; don't use those scripts with ViT checkpoints. As with DenseNet, each fold checkpoint is not a final retrained model, and interrupted cross-validation cannot resume.
+
+The reusable Colab DenseNet notebook pins an older DenseNet revision and cannot run this ViT implementation. Set up and verify a checkout containing this implementation before using the ViT command. No pretrained ViT GPU check or real-data ViT experiment has yet been performed.
 
 ## Train and Evaluate a Model
 
