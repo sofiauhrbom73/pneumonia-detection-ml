@@ -139,6 +139,8 @@ The current training transform converts images to three-channel grayscale, resiz
 
 This only prepares loaders. The separate cross-validation training workflow below uses them; `src/train.py` still uses the original single split.
 
+A manual Colab check loaded one training and one validation batch from each saved fold; see [WORKFLOW.md](WORKFLOW.md) for the reported results. It did not train a model or evaluate test images.
+
 ## Synthetic Training Smoke Test
 
 Run this from the project root locally or in a Colab environment with the project dependencies installed:
