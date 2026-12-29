@@ -260,7 +260,7 @@ Use `--top 20` to show more ranked examples or `--details` to list all candidate
 
 The original mode, `python -m src.create_cv_folds`, creates three stratified, grouped validation folds from the existing train and validation entries, using seed 42. Groups connect identical file contents and PNEUMONIA filename keys transitively; NORMAL images have no patient grouping beyond identical files. The generator rejects a group crossing the test boundary and keeps the original manifest and test set unchanged. It writes `data/cv_folds.csv`, refuses to overwrite that file, and reports the scikit-learn version. These older folds have known mapped-identifier overlaps; use the mapped option described below instead.
 
-The filename keys are not verified patient IDs, and this grouping does not resolve visually similar files with different hashes. Review of near-duplicate candidates and other Phase 3 checks remains necessary before interpreting model results. The current training code does not yet use the generated folds.
+The filename keys are not verified patient IDs, and this grouping does not resolve visually similar files with different hashes. Review of near-duplicate candidates and other Phase 3 checks remains necessary before interpreting model results. The newer DenseNet cross-validation workflow should use the mapped folds described below, not these original folds.
 
 On the current local manifest, using scikit-learn 1.9.1, the generator assigned 5,216 images in 3,783 groups:
 

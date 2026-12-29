@@ -125,7 +125,7 @@ Google Colab availability and GPU resources depend on the account and current se
 
 Both models and a majority-class baseline will be compared on the same cross-validation folds from the training data. Balanced accuracy is the primary selection metric, and per-fold results and their variation will be reported. The original test set will remain untouched until the approach and settings have been selected.
 
-Provisional grouped fold assignments and a cross-validation baseline are implemented, but cross-validation training for the models is not. The existing DenseNet code initializes with `weights=None`; pretrained weights remain planned, not implemented.
+Provisional grouped fold assignments, the baseline, and a DenseNet cross-validation workflow are implemented. The new workflow defaults to Torchvision's ImageNet-1K V1 weights and evaluates the final epoch for each fold; the original single-split script still initializes with `weights=None`. Only a synthetic local smoke test has run, using random weights. ViT cross-validation and full experiments remain outstanding.
 
 ### Provisional baseline result
 

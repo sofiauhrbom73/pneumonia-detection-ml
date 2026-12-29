@@ -26,7 +26,7 @@ The planned models are:
 - DenseNet121, a convolutional neural network.
 - Vision Transformer (ViT), a transformer-based image model.
 
-The planned comparison uses shared cross-validation folds and classification metrics for both models and a simple baseline, followed by final evaluation on the held-out test set. Cross-validation and the baseline are not yet implemented.
+The planned comparison uses shared cross-validation folds and classification metrics for both models and a simple baseline, followed by final evaluation on the held-out test set. The baseline and DenseNet cross-validation workflow are implemented; ViT cross-validation and full experiments remain to be completed.
 
 ## Dataset
 

@@ -5,8 +5,9 @@ from torch import nn
 from torchvision import models
 
 
-def create_densenet121(num_classes: int = 2) -> nn.Module:
-    model = models.densenet121(weights=None)
+def create_densenet121(num_classes: int = 2, pretrained: bool = False) -> nn.Module:
+    weights = models.DenseNet121_Weights.IMAGENET1K_V1 if pretrained else None
+    model = models.densenet121(weights=weights)
     model.classifier = nn.Linear(model.classifier.in_features, num_classes)
     return model
 

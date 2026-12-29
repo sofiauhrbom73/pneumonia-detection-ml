@@ -1,5 +1,7 @@
 import torch
+from torchvision import models as torchvision_models
 
+from src import models
 from src.models import (
     create_densenet121,
     load_checkpoint,
@@ -10,6 +12,20 @@ from src.models import (
 def test_create_densenet121_returns_two_classes():
     model = create_densenet121()
 
+    assert model.classifier.out_features == 2
+
+
+def test_create_densenet121_requests_imagenet_weights(monkeypatch):
+    create_model = torchvision_models.densenet121
+    requested = []
+
+    def fake_densenet121(*, weights):
+        requested.append(weights)
+        return create_model(weights=None)
+
+    monkeypatch.setattr(models.models, "densenet121", fake_densenet121)
+    model = create_densenet121(pretrained=True)
+    assert requested == [torchvision_models.DenseNet121_Weights.IMAGENET1K_V1]
     assert model.classifier.out_features == 2
 
 
