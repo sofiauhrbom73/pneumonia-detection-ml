@@ -1,5 +1,6 @@
 import argparse
 import random
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +34,7 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def train_epoch(model, loader, criterion, optimizer, device):
+def train_epoch(model, loader, criterion, optimizer, device, progress: Callable[[], None] | None = None):
     model.train()
     total_loss = 0.0
 
@@ -48,6 +49,8 @@ def train_epoch(model, loader, criterion, optimizer, device):
         optimizer.step()
 
         total_loss += loss.item() * images.size(0)
+        if progress is not None:
+            progress()
 
     return total_loss / len(loader.dataset)
 

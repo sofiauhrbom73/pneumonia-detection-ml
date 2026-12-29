@@ -25,6 +25,48 @@ def test_evaluate_fold_reports_balanced_accuracy_and_class_recalls():
     assert set(metrics) == set(train_cv.METRIC_NAMES)
 
 
+def test_progress_reports_approximate_eta_and_completion(monkeypatch, capsys):
+    ticks = iter([0.0, 1.0, 31.0, 32.0])
+    monkeypatch.setattr(train_cv, "monotonic", lambda: next(ticks))
+    progress = train_cv._CVProgress(3)
+
+    progress.update("training")
+    progress.update("validation")
+    progress.update("validation")
+
+    lines = capsys.readouterr().out.splitlines()
+    assert "0/3 batches" in lines[0]
+    assert "1/3 batches" in lines[1] and "estimating" in lines[1]
+    assert "2/3 batches" in lines[2] and "00:00:15" in lines[2]
+    assert "3/3 batches" in lines[3] and "00:00:00" in lines[3]
+
+
+def test_progress_counts_training_and_validation_without_changing_results(
+    synthetic_cv_data, monkeypatch, capsys
+):
+    monkeypatch.setattr(
+        train_cv, "create_densenet121",
+        lambda pretrained: nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(3, 2)),
+    )
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+
+    plain = train_cv.run_cross_validation(
+        synthetic_cv_data, "data/cv_folds_mapped.csv", "plain",
+        epochs=1, batch_size=2, weights="random",
+    )
+    assert "0/9 batches" not in capsys.readouterr().out
+    with_progress = train_cv.run_cross_validation(
+        synthetic_cv_data, "data/cv_folds_mapped.csv", "progress",
+        epochs=1, batch_size=2, weights="random", show_progress=True,
+    )
+
+    output = capsys.readouterr().out
+    assert "0/9 batches" in output
+    assert "1/9 batches" in output
+    assert "3/3, epoch 1/1, validation: 9/9 batches" in output
+    assert with_progress == plain
+
+
 def test_cross_validation_trains_fresh_models_and_saves_final_epochs(
     synthetic_cv_data, monkeypatch
 ):

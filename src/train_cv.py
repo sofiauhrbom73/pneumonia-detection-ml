@@ -5,8 +5,11 @@ import json
 import math
 import platform
 import sys
+from collections.abc import Callable
+from functools import partial
 from importlib.metadata import version
 from pathlib import Path
+from time import monotonic
 
 import numpy as np
 import sklearn
@@ -48,7 +51,7 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def evaluate_fold(model, loader, criterion, device):
+def evaluate_fold(model, loader, criterion, device, progress: Callable[[], None] | None = None):
     model.eval()
     labels = []
     predictions = []
@@ -64,6 +67,8 @@ def evaluate_fold(model, loader, criterion, device):
             labels.extend(batch_labels.cpu().tolist())
             predictions.extend(logits.argmax(dim=1).cpu().tolist())
             probabilities.extend(torch.softmax(logits, dim=1)[:, 1].cpu().tolist())
+            if progress is not None:
+                progress()
 
     validation_loss = total_loss / len(loader.dataset)
     if not math.isfinite(validation_loss) or not all(math.isfinite(p) for p in probabilities):
@@ -80,6 +85,45 @@ def evaluate_fold(model, loader, criterion, device):
     }
 
 
+def _format_duration(seconds: float) -> str:
+    whole_seconds = max(0, int(seconds))
+    hours, remainder = divmod(whole_seconds, 3600)
+    minutes, remaining_seconds = divmod(remainder, 60)
+    return f"{hours:02}:{minutes:02}:{remaining_seconds:02}"
+
+
+class _CVProgress:
+    def __init__(self, total_batches: int):
+        self.total_batches = total_batches
+        self.completed_batches = 0
+        self.started = monotonic()
+        self.last_report = self.started
+        print(f"Cross-validation: 0/{total_batches} batches; preparing first model.", flush=True)
+
+    def update(self, phase: str) -> None:
+        self.completed_batches += 1
+        now = monotonic()
+        if (
+            self.completed_batches == 1
+            or self.completed_batches == self.total_batches
+            or now - self.last_report >= 30
+        ):
+            elapsed = now - self.started
+            remaining = (
+                "estimating"
+                if self.completed_batches == 1 and self.total_batches > 1
+                else _format_duration(
+                    elapsed / self.completed_batches * (self.total_batches - self.completed_batches)
+                )
+            )
+            print(
+                f"{phase}: {self.completed_batches}/{self.total_batches} batches; "
+                f"elapsed {_format_duration(elapsed)}; estimated remaining batches {remaining}",
+                flush=True,
+            )
+            self.last_report = now
+
+
 def run_cross_validation(
     project_root: str | Path,
     fold_file: str | Path,
@@ -90,6 +134,7 @@ def run_cross_validation(
     seed: int = 42,
     weights: str = "imagenet",
     model: str = "densenet",
+    show_progress: bool = False,
 ):
     if type(epochs) is not int or epochs < 1:
         raise ValueError("Epoch count must be a positive integer")
@@ -124,6 +169,10 @@ def run_cross_validation(
     output = root / output_dir
     output.mkdir(parents=True, exist_ok=False)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    progress = (
+        _CVProgress(epochs * sum(len(train) + len(validation) for train, validation in loaders))
+        if show_progress else None
+    )
     results = []
     for fold, (train_loader, validation_loader) in enumerate(loaders, start=1):
         if file_sha256(fold_path) != fold_hash or file_sha256(manifest_path) != manifest_hash:
@@ -139,10 +188,17 @@ def run_cross_validation(
         history = []
 
         for epoch in range(1, epochs + 1):
-            training_loss = train_epoch(fold_model, train_loader, criterion, optimizer, device)
+            label = f"Fold {fold}/{FOLD_COUNT}, epoch {epoch}/{epochs}"
+            training_progress = partial(progress.update, f"{label}, training") if progress else None
+            validation_progress = partial(progress.update, f"{label}, validation") if progress else None
+            training_loss = train_epoch(
+                fold_model, train_loader, criterion, optimizer, device, training_progress
+            )
             if not math.isfinite(training_loss):
                 raise ValueError(f"Fold {fold} produced non-finite training loss")
-            validation_loss, metrics = evaluate_fold(fold_model, validation_loader, criterion, device)
+            validation_loss, metrics = evaluate_fold(
+                fold_model, validation_loader, criterion, device, validation_progress
+            )
             score = metrics["balanced_accuracy"]
             print(
                 f"Fold {fold}, epoch {epoch}/{epochs}: train loss {training_loss:.4f}, "
@@ -236,6 +292,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=0.0001)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--model", choices=("densenet", "vit"), default="densenet")
+    parser.add_argument("--progress", action="store_true", help="Print batch progress and an approximate ETA.")
     parser.add_argument(
         "--weights", choices=("imagenet", "random"), default="imagenet",
         help="Starting weights for each fold (default: imagenet).",
@@ -254,6 +311,7 @@ def main():
             arguments.seed,
             arguments.weights,
             arguments.model,
+            arguments.progress,
         )
     except (OSError, ValueError, RuntimeError, csv.Error) as error:
         print(f"Cross-validation error: {error}", file=sys.stderr)

@@ -193,10 +193,12 @@ The current preprocessing resizes directly to 224 by 224 and uses ImageNet norma
 The same workflow can use the ViT option and the saved mapped folds. After verifying the dataset and reviewing experiment settings, an example for Windows is:
 
 ```bash
-python -m src.train_cv --model vit --fold-file "data\cv_folds_mapped.csv" --output-dir "models\vit_cv_run_01"
+python -m src.train_cv --model vit --fold-file "data\cv_folds_mapped.csv" --output-dir "models\vit_cv_run_01" --progress
 ```
 
 For Colab, use forward slashes. The default loads `google/vit-base-patch16-224` at revision `3f49326eb077187dfe1c2a2bb15fbd74e6ab91e3`, replaces its ImageNet classifier with a new two-class head, and trains all parameters. The first run may download approximately 346 MB of pretrained weights. The default epochs, batch size, learning rate, seed, optimizer, final-epoch checkpoint selection, and metrics match the DenseNet workflow; GPU memory requirements and appropriate settings may differ. The report also records the pretrained revision and Transformers version.
+
+The optional `--progress` flag works for both ViT and DenseNet. It prints an initial message, then batch progress across all training and validation folds about every 30 seconds, plus the first and final batches. The remaining-time estimate uses the average time per completed batch and can be inaccurate, especially early on or when training and validation speeds differ. It estimates remaining batches, not final checkpoint or report writing. A single slow batch can delay an update. Use unbuffered Python output (`python -u`) and stream subprocess output when running from a notebook.
 
 The workflow uses the ViT preprocessing described above, not the Hugging Face image processor on already-normalized tensors. ViT checkpoints include their model configuration and can be loaded without another pretrained download using `src.vit_model.load_vit_checkpoint`. They are not compatible with the older DenseNet-only `src/predict.py` and `src/evaluate.py`; don't use those scripts with ViT checkpoints. As with DenseNet, each fold checkpoint is not a final retrained model, and interrupted cross-validation cannot resume.
 
