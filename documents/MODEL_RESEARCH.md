@@ -65,6 +65,21 @@ The selected model was:
 - Evaluate the model using the same validation and test data as DenseNet121.
 - Investigate suitable attention or attribution visualization methods to understand model predictions.
 
+### Preprocessing comparison
+
+The comparison will use the same saved folds and metrics, but model-specific normalization. This choice follows each pretrained model's normalization rather than treating the two input pipelines as identical:
+
+| Model | Input size | Normalization mean | Normalization standard deviation |
+|---|---|---|---|
+| DenseNet121, current project transforms | 224 × 224 | `[0.485, 0.456, 0.406]` | `[0.229, 0.224, 0.225]` |
+| ViT, planned | 224 × 224 | `[0.5, 0.5, 0.5]` | `[0.5, 0.5, 0.5]` |
+
+The current DenseNet pipeline converts the images to three-channel grayscale, resizes directly to 224 × 224, and scales pixels to `[0, 1]` before normalization. It uses random horizontal flips and rotations during training only. This differs from the [DenseNet121 ImageNet-1K V1 inference preset](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.densenet121.html), which resizes to 256 and then center-crops to 224. Keep this difference in mind when interpreting the comparison.
+
+The planned ViT normalization and size are specified by the [checkpoint's preprocessing configuration](https://huggingface.co/google/vit-base-patch16-224/blob/3f49326eb077187dfe1c2a2bb15fbd74e6ab91e3/preprocessor_config.json). Locally, `ViTImageProcessor` in Transformers 5.27.0 interprets that size as 224 × 224 and defaults to rescaling pixels by `1/255`; the configuration itself does not specify the rescaling setting. Transformers is not pinned, so verify and record the actual processor behavior and version when implementing ViT. Avoid rescaling pixels twice.
+
+ViT preprocessing and cross-validation are **not implemented yet**. When implementing them, document the grayscale conversion, resizing, augmentation, and validation behavior, and test the actual inputs. Model-specific normalization is a difference between the experiments, so results cannot isolate architecture alone.
+
 ## 4. Transfer Learning and Fine-Tuning
 
 Both models use transfer learning.
