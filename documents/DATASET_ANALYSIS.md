@@ -211,6 +211,19 @@ print(f"Missing image files: {len(missing)}")
 
 All 5,840 listed paths existed. This check does not establish that the images are readable, that labels are correct, or that images and patients are unique across splits.
 
+On 2026-12-29, a read-only reconciliation of the six local source folders compared image files directly in each folder with the manifest:
+
+| Source folder | Image files | In manifest | Not in manifest |
+|---|---:|---:|---:|
+| train/NORMAL | 1,341 | 1,341 | 0 |
+| train/PNEUMONIA | 3,875 | 3,875 | 0 |
+| val/NORMAL | 8 | 0 | 8 |
+| val/PNEUMONIA | 8 | 0 | 8 |
+| test/NORMAL | 234 | 234 | 0 |
+| test/PNEUMONIA | 390 | 390 | 0 |
+
+All 5,840 manifest paths existed. The only unlisted images in these six folders were the 16 original validation images, intentionally excluded from the manifest. There were no non-image entries directly inside these folders. This check did not inspect the separate nested directory or establish image or patient uniqueness, and it did not modify any files.
+
 ### Manifest split overlap
 
 A separate check on 2026-12-28 extracted `person ID + bacteria/virus` keys from PNEUMONIA filenames in the manifest. It found 270 keys shared between train and validation, and no shared keys between train and test or validation and test. These are filename-derived groups, not verified patient identifiers; they indicate a possible leakage risk rather than proof of patient overlap or separation.
@@ -330,6 +343,12 @@ The highest correlation was approximately 0.946. Separately, within the 475 earl
 The thresholds include values reported by [Vangala et al.](https://arxiv.org/abs/2609.37848), a preprint about this benchmark. Their [published audit](https://github.com/bhanuprakashvangala/PediatricCXR-EvaluationChoices) reports 14 of 624 released test images with a best training-image correlation of at least 0.95 and none at 0.98, while a difference hash at radius 5 flagged 582. This is a separate analysis with its own preprocessing and dataset handling, not independent verification of this project's results or proof of patient separation. Its correlation thresholds are not validated patient-identity tests.
 
 The original [Mendeley version 3 description](https://data.mendeley.com/datasets/rscbjbr9sj/3) mentions randomized identifiers and independent patients, but its filename and directory examples also describe OCT images. The description alone does not provide identifiers for the 66 unmatched Kaggle X-rays or independently verify this project's mapping. Reliable identity information for those images remains unavailable in the sources assessed here.
+
+### Decision for the educational assignment
+
+On 2026-12-29, the project owner chose to continue preparing the educational experiment with the provisional mapped folds and to report the remaining limitations. The 66 unmatched test images already have NORMAL class labels; what is missing is a matched identifier, not a class label. The external identifiers are not independently verified patient records, and visual similarity candidates are neither confirmed duplicates nor proof of independence. Possible overlap within cross-validation or between training and test may therefore inflate measured performance.
+
+The original test set, images, manifest, and saved folds remain unchanged by this decision. Do not use test results to select a model, threshold, or hyperparameters. If reliable evidence later confirms overlap, assess a documented exclusion from the training data while preserving the original test set; update the affected folds and baseline before comparing models. This decision does not establish clinical validity or complete the remaining pre-training checks.
 
 ### Screening the original provisional folds
 

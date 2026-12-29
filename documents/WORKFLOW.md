@@ -82,7 +82,7 @@ Tasks:
 
 Choose and document the number of folds, random seed, grouping approach, and fold assignments before comparing models. Use verified patient groups if available; investigate filename-derived groups and duplicate images as possible leakage risks. Where reliable grouping is not possible, document the limitation rather than claiming patient-level separation.
 
-Provisional grouped fold assignments can be created using the assessed external mapping as described in `STARTUP.md`. Fold-aware loaders and the DenseNet cross-validation workflow use one saved fold for validation and the other two for training. Do not overwrite the current manifest. Near-duplicate review and the remaining exit-gate checks are still required before full training.
+Provisional grouped fold assignments can be created using the assessed external mapping as described in `STARTUP.md`. Fold-aware loaders and the DenseNet cross-validation workflow use one saved fold for validation and the other two for training. Do not overwrite the current manifest. Near-duplicate screens and the decision on residual risk are documented below; the remaining exit-gate checks are still required before full training.
 
 The mapped fold generator combines the manifest's train and validation entries, uses three folds and seed 42, and keeps connected external identifiers, identical files, and identical decoded grayscale images together. It checks the mapping against local pixels, rejects known groups crossing into test and unmapped training images, writes `data/cv_folds_mapped.csv`, and refuses to overwrite an existing output. The original filename-based `data/cv_folds.csv` remains for historical comparison and has known mapped-identifier overlaps.
 
@@ -104,6 +104,8 @@ On 2026-12-29, the complete local test suite passed at Git revision `46fe328ed5b
 
 These checks do not prove byte-for-byte identity with the local files, verified patient separation, or the absence of near-duplicates. Sixty-six test images still lack mapped identifiers. The Phase 3 gate remains open; see [STARTUP.md](STARTUP.md) and `DATASET_ANALYSIS.md`.
 
+The project owner chose to continue preparing the educational experiment with these limitations disclosed, rather than claiming that leakage has been ruled out. The original test set and provisional folds remain unchanged; test results must not guide model or hyperparameter selection. This risk decision does not by itself complete the remaining pre-training checks.
+
 **Deliverables:**
 - Preserved test-set definition and reproducible, documented training-fold assignments.
 - Prepared datasets and documented preprocessing workflow.
@@ -123,7 +125,7 @@ Do not begin full model training until these checks are complete and their resul
 - Record the data source/version, split method and seed, class counts, preprocessing, model configuration, and any unresolved limitations.
 - Reconcile the README and startup instructions with what is implemented and what has actually been run. Distinguish implemented code from completed experiments and measured results.
 
-**Current local checks to resolve:** The manifest currently has 5,840 entries with existing image paths. A filename-derived `person ID + bacteria/virus` key check found 270 keys shared between train and validation, and no such shared keys between either split and test. A file-content hash check also found 9 groups shared between train and validation. A preliminary visual screen produced near-duplicate candidates across all split pairs; these are not confirmed duplicates. Filename-based groups are not verified patient identifiers. Treat overlap as an unresolved leakage risk until reviewed; preserve the test split during that work. See `DATASET_ANALYSIS.md` for the checks and their limitations.
+**Remaining leakage limitation:** The original manifest's train/validation split had 270 shared filename-derived keys and 9 shared exact-file groups; the newer mapped folds group known identifier, exact-file, and grayscale-pixel matches. Visual candidates remain unconfirmed, external identifiers are not verified patient records, and 66 test images lack mapped identifiers. The documented risk decision does not prove patient separation. Preserve the test set and disclose these limitations when reporting results; see `DATASET_ANALYSIS.md`.
 
 ### Phase 4 – Model Development
 
